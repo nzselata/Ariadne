@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Our build's launcher name: distinct from Forge's so both apps can sit side by side. -->
+    <string name="app_name">Forge AZ</string>
+</resources>

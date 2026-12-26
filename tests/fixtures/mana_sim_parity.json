@@ -1,0 +1,3466 @@
+{
+ "samples": 24,
+ "seed": 7,
+ "facts": "data\\constructed\\std_frf_2015\\land_facts.tsv",
+ "cases": [
+  {
+   "deck": "d0006.dck",
+   "lands": {
+    "battlefield forge": 2,
+    "flooded strand": 4,
+    "island": 2,
+    "mystic monastery": 4,
+    "plains": 2,
+    "shivan reef": 3,
+    "temple of epiphany": 4,
+    "temple of triumph": 3
+   },
+   "costs": {
+    "abzan advantage": [
+     1,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "dig through time": [
+     3,
+     8,
+     [
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     6,
+     1,
+     0,
+     0
+    ],
+    "disdainful stroke": [
+     1,
+     2,
+     [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "goblin rabblemaster": [
+     4,
+     3,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "jeskai charm": [
+     3,
+     3,
+     [
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "lightning strike": [
+     4,
+     2,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "mantis rider": [
+     4,
+     3,
+     [
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sarkhan, the dragonspeaker": [
+     2,
+     5,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "seeker of the way": [
+     4,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "stoke the flames": [
+     4,
+     4,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "valorous stance": [
+     3,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "wild slash": [
+     3,
+     1,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      0,
+      0
+     ],
+     "bloodfell caves": [
+      0,
+      -1
+     ],
+     "bloodstained mire": [
+      0,
+      2
+     ],
+     "blossoming sands": [
+      0,
+      -4
+     ],
+     "caves of koilos": [
+      -1,
+      -2
+     ],
+     "crucible of the spirit dragon": [
+      -4,
+      -2
+     ],
+     "darksteel citadel": [
+      -4,
+      -2
+     ],
+     "dismal backwater": [
+      -3,
+      -5
+     ],
+     "evolving wilds": [
+      0,
+      -4
+     ],
+     "flooded strand": [
+      0,
+      -1
+     ],
+     "forest": [
+      -4,
+      -2
+     ],
+     "frontier bivouac": [
+      0,
+      -5
+     ],
+     "island": [
+      -3,
+      -4
+     ],
+     "jungle hollow": [
+      -4,
+      -2
+     ],
+     "llanowar wastes": [
+      -4,
+      -2
+     ],
+     "mana confluence": [
+      0,
+      4
+     ],
+     "mountain": [
+      0,
+      0
+     ],
+     "mystic monastery": [
+      0,
+      -5
+     ],
+     "nomad outpost": [
+      0,
+      -4
+     ],
+     "nykthos, shrine to nyx": [
+      -3,
+      0
+     ],
+     "opulent palace": [
+      -3,
+      -5
+     ],
+     "plains": [
+      0,
+      0
+     ],
+     "polluted delta": [
+      -3,
+      1
+     ],
+     "radiant fountain": [
+      -3,
+      0
+     ],
+     "rugged highlands": [
+      0,
+      -1
+     ],
+     "sandsteppe citadel": [
+      0,
+      -4
+     ],
+     "scoured barrens": [
+      0,
+      -4
+     ],
+     "shivan reef": [
+      0,
+      1
+     ],
+     "sliver hive": [
+      -3,
+      0
+     ],
+     "swamp": [
+      -3,
+      0
+     ],
+     "swiftwater cliffs": [
+      0,
+      -5
+     ],
+     "temple of abandon": [
+      0,
+      -1
+     ],
+     "temple of deceit": [
+      -3,
+      -5
+     ],
+     "temple of enlightenment": [
+      0,
+      -5
+     ],
+     "temple of epiphany": [
+      0,
+      -5
+     ],
+     "temple of malady": [
+      -4,
+      -2
+     ],
+     "temple of malice": [
+      0,
+      -1
+     ],
+     "temple of mystery": [
+      -3,
+      -5
+     ],
+     "temple of plenty": [
+      0,
+      -4
+     ],
+     "temple of silence": [
+      0,
+      -4
+     ],
+     "temple of triumph": [
+      0,
+      -4
+     ],
+     "thornwood falls": [
+      -3,
+      -5
+     ],
+     "tomb of the spirit dragon": [
+      -3,
+      0
+     ],
+     "tranquil cove": [
+      0,
+      -5
+     ],
+     "unknown shores": [
+      -3,
+      0
+     ],
+     "urborg, tomb of yawgmoth": [
+      -3,
+      0
+     ],
+     "wind-scarred crag": [
+      0,
+      -4
+     ],
+     "windswept heath": [
+      0,
+      2
+     ],
+     "wooded foothills": [
+      0,
+      2
+     ],
+     "yavimaya coast": [
+      -3,
+      0
+     ]
+    },
+    "teacher": {
+     "curve": [
+      348,
+      78
+     ],
+     "no_confluence": [
+      341,
+      38
+     ],
+     "life_cap": [
+      345,
+      48
+     ]
+    },
+    "base": {
+     "curve": {
+      "battlefield forge": 1,
+      "flooded strand": 1,
+      "island": 6,
+      "mana confluence": 4,
+      "mountain": 8,
+      "plains": 2,
+      "temple of enlightenment": 1,
+      "temple of triumph": 1
+     },
+     "no_confluence": {
+      "battlefield forge": 2,
+      "flooded strand": 2,
+      "island": 6,
+      "mountain": 8,
+      "mystic monastery": 1,
+      "plains": 2,
+      "temple of enlightenment": 1,
+      "temple of epiphany": 2
+     },
+     "life_cap": {
+      "battlefield forge": 2,
+      "evolving wilds": 1,
+      "island": 6,
+      "mana confluence": 2,
+      "mountain": 8,
+      "plains": 2,
+      "temple of enlightenment": 1,
+      "temple of epiphany": 1,
+      "temple of triumph": 1
+     }
+    },
+    "hull": [
+     [
+      349,
+      53,
+      {
+       "battlefield forge": 1,
+       "flooded strand": 1,
+       "island": 6,
+       "mana confluence": 2,
+       "mountain": 8,
+       "plains": 3,
+       "temple of enlightenment": 1,
+       "temple of epiphany": 2
+      }
+     ],
+     [
+      342,
+      34,
+      {
+       "battlefield forge": 1,
+       "evolving wilds": 1,
+       "island": 7,
+       "mana confluence": 1,
+       "mountain": 8,
+       "mystic monastery": 1,
+       "plains": 2,
+       "temple of enlightenment": 1,
+       "temple of epiphany": 1,
+       "temple of triumph": 1
+      }
+     ],
+     [
+      310,
+      0,
+      {
+       "evolving wilds": 1,
+       "island": 6,
+       "mountain": 11,
+       "mystic monastery": 3,
+       "plains": 1,
+       "temple of enlightenment": 2
+      }
+     ]
+    ],
+    "own": [
+     334,
+     43
+    ]
+   }
+  },
+  {
+   "deck": "g008_29_2.dck",
+   "lands": {
+    "swamp": 23
+   },
+   "costs": {
+    "indulgent tormentor": [
+     1,
+     5,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pain seer": [
+     4,
+     2,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "herald of torment": [
+     2,
+     3,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sip of hemlock": [
+     2,
+     6,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "agent of the fates": [
+     3,
+     3,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "disowned ancestor": [
+     4,
+     1,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bloodsoaked champion": [
+     4,
+     1,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "paragon of open graves": [
+     4,
+     4,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "hero's downfall": [
+     4,
+     3,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "nightmarish end": [
+     3,
+     3,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "ruthless ripper": [
+     4,
+     1,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pharika's cure": [
+     2,
+     2,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      -9,
+      0
+     ],
+     "bloodfell caves": [
+      -3,
+      0
+     ],
+     "bloodstained mire": [
+      0,
+      5
+     ],
+     "blossoming sands": [
+      -12,
+      0
+     ],
+     "caves of koilos": [
+      0,
+      5
+     ],
+     "crucible of the spirit dragon": [
+      -9,
+      0
+     ],
+     "darksteel citadel": [
+      -9,
+      0
+     ],
+     "dismal backwater": [
+      -3,
+      0
+     ],
+     "evolving wilds": [
+      -3,
+      0
+     ],
+     "flooded strand": [
+      -15,
+      7
+     ],
+     "forest": [
+      -9,
+      0
+     ],
+     "frontier bivouac": [
+      -12,
+      0
+     ],
+     "island": [
+      -9,
+      0
+     ],
+     "jungle hollow": [
+      -3,
+      0
+     ],
+     "llanowar wastes": [
+      0,
+      5
+     ],
+     "mana confluence": [
+      0,
+      13
+     ],
+     "mountain": [
+      -9,
+      0
+     ],
+     "mystic monastery": [
+      -12,
+      0
+     ],
+     "nomad outpost": [
+      -3,
+      0
+     ],
+     "nykthos, shrine to nyx": [
+      3,
+      0
+     ],
+     "opulent palace": [
+      -3,
+      0
+     ],
+     "plains": [
+      -9,
+      0
+     ],
+     "polluted delta": [
+      0,
+      4
+     ],
+     "radiant fountain": [
+      -9,
+      0
+     ],
+     "rugged highlands": [
+      -12,
+      0
+     ],
+     "sandsteppe citadel": [
+      -3,
+      0
+     ],
+     "scoured barrens": [
+      -3,
+      0
+     ],
+     "shivan reef": [
+      -9,
+      0
+     ],
+     "sliver hive": [
+      -9,
+      0
+     ],
+     "swamp": [
+      0,
+      0
+     ],
+     "swiftwater cliffs": [
+      -12,
+      0
+     ],
+     "temple of abandon": [
+      -12,
+      0
+     ],
+     "temple of deceit": [
+      -3,
+      0
+     ],
+     "temple of enlightenment": [
+      -12,
+      0
+     ],
+     "temple of epiphany": [
+      -12,
+      0
+     ],
+     "temple of malady": [
+      -3,
+      0
+     ],
+     "temple of malice": [
+      -3,
+      0
+     ],
+     "temple of mystery": [
+      -12,
+      0
+     ],
+     "temple of plenty": [
+      -12,
+      0
+     ],
+     "temple of silence": [
+      -3,
+      0
+     ],
+     "temple of triumph": [
+      -12,
+      0
+     ],
+     "thornwood falls": [
+      -12,
+      0
+     ],
+     "tomb of the spirit dragon": [
+      -9,
+      0
+     ],
+     "tranquil cove": [
+      -12,
+      0
+     ],
+     "unknown shores": [
+      -9,
+      0
+     ],
+     "urborg, tomb of yawgmoth": [
+      0,
+      0
+     ],
+     "wind-scarred crag": [
+      -12,
+      0
+     ],
+     "windswept heath": [
+      -15,
+      7
+     ],
+     "wooded foothills": [
+      -15,
+      7
+     ],
+     "yavimaya coast": [
+      -9,
+      0
+     ]
+    },
+    "teacher": {
+     "curve": [
+      336,
+      0
+     ],
+     "no_confluence": [
+      336,
+      0
+     ],
+     "life_cap": [
+      336,
+      0
+     ]
+    },
+    "base": {
+     "curve": {
+      "nykthos, shrine to nyx": 1,
+      "swamp": 22
+     },
+     "no_confluence": {
+      "nykthos, shrine to nyx": 1,
+      "swamp": 22
+     },
+     "life_cap": {
+      "nykthos, shrine to nyx": 1,
+      "swamp": 22
+     }
+    },
+    "hull": [
+     [
+      336,
+      0,
+      {
+       "nykthos, shrine to nyx": 1,
+       "swamp": 22
+      }
+     ]
+    ],
+    "own": [
+     319,
+     0
+    ]
+   }
+  },
+  {
+   "deck": "d0141.dck",
+   "lands": {
+    "battlefield forge": 2,
+    "flooded strand": 4,
+    "island": 2,
+    "mountain": 2,
+    "mystic monastery": 4,
+    "plains": 2,
+    "shivan reef": 2,
+    "temple of epiphany": 2,
+    "temple of triumph": 4
+   },
+   "costs": {
+    "ashcloud phoenix": [
+     4,
+     4,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "dig through time": [
+     3,
+     8,
+     [
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     6,
+     1,
+     0,
+     0
+    ],
+    "jeskai charm": [
+     4,
+     3,
+     [
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "lightning strike": [
+     4,
+     2,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "mantis rider": [
+     4,
+     3,
+     [
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sarkhan, the dragonspeaker": [
+     2,
+     5,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "soulfire grand master": [
+     4,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "stoke the flames": [
+     4,
+     4,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "valorous stance": [
+     4,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "wild slash": [
+     3,
+     1,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      7,
+      17
+     ],
+     "bloodfell caves": [
+      1,
+      1
+     ],
+     "bloodstained mire": [
+      0,
+      8
+     ],
+     "blossoming sands": [
+      0,
+      0
+     ],
+     "caves of koilos": [
+      0,
+      12
+     ],
+     "crucible of the spirit dragon": [
+      -8,
+      5
+     ],
+     "darksteel citadel": [
+      -8,
+      5
+     ],
+     "dismal backwater": [
+      -7,
+      4
+     ],
+     "evolving wilds": [
+      0,
+      0
+     ],
+     "flooded strand": [
+      1,
+      9
+     ],
+     "forest": [
+      -8,
+      5
+     ],
+     "frontier bivouac": [
+      1,
+      0
+     ],
+     "island": [
+      -7,
+      2
+     ],
+     "jungle hollow": [
+      -16,
+      3
+     ],
+     "llanowar wastes": [
+      -8,
+      5
+     ],
+     "mana confluence": [
+      8,
+      27
+     ],
+     "mountain": [
+      0,
+      0
+     ],
+     "mystic monastery": [
+      5,
+      -4
+     ],
+     "nomad outpost": [
+      5,
+      -4
+     ],
+     "nykthos, shrine to nyx": [
+      -7,
+      5
+     ],
+     "opulent palace": [
+      -7,
+      4
+     ],
+     "plains": [
+      0,
+      3
+     ],
+     "polluted delta": [
+      1,
+      13
+     ],
+     "radiant fountain": [
+      -7,
+      5
+     ],
+     "rugged highlands": [
+      1,
+      1
+     ],
+     "sandsteppe citadel": [
+      0,
+      0
+     ],
+     "scoured barrens": [
+      0,
+      0
+     ],
+     "shivan reef": [
+      1,
+      12
+     ],
+     "sliver hive": [
+      -7,
+      5
+     ],
+     "swamp": [
+      -7,
+      5
+     ],
+     "swiftwater cliffs": [
+      1,
+      0
+     ],
+     "temple of abandon": [
+      -1,
+      1
+     ],
+     "temple of deceit": [
+      -9,
+      4
+     ],
+     "temple of enlightenment": [
+      3,
+      0
+     ],
+     "temple of epiphany": [
+      -1,
+      0
+     ],
+     "temple of malady": [
+      -18,
+      3
+     ],
+     "temple of malice": [
+      -1,
+      1
+     ],
+     "temple of mystery": [
+      -9,
+      4
+     ],
+     "temple of plenty": [
+      1,
+      0
+     ],
+     "temple of silence": [
+      1,
+      0
+     ],
+     "temple of triumph": [
+      5,
+      -4
+     ],
+     "thornwood falls": [
+      -12,
+      3
+     ],
+     "tomb of the spirit dragon": [
+      -7,
+      5
+     ],
+     "tranquil cove": [
+      -7,
+      0
+     ],
+     "unknown shores": [
+      -7,
+      5
+     ],
+     "urborg, tomb of yawgmoth": [
+      -7,
+      5
+     ],
+     "wind-scarred crag": [
+      0,
+      -4
+     ],
+     "windswept heath": [
+      0,
+      11
+     ],
+     "wooded foothills": [
+      0,
+      11
+     ],
+     "yavimaya coast": [
+      -6,
+      6
+     ]
+    },
+    "teacher": {
+     "curve": [
+      340,
+      62
+     ],
+     "no_confluence": [
+      340,
+      61
+     ],
+     "life_cap": [
+      336,
+      37
+     ]
+    },
+    "base": {
+     "curve": {
+      "battlefield forge": 2,
+      "island": 3,
+      "mana confluence": 2,
+      "mountain": 10,
+      "plains": 4,
+      "polluted delta": 1,
+      "temple of epiphany": 1,
+      "temple of triumph": 1
+     },
+     "no_confluence": {
+      "battlefield forge": 4,
+      "flooded strand": 1,
+      "island": 4,
+      "mountain": 10,
+      "plains": 2,
+      "polluted delta": 1,
+      "temple of epiphany": 1,
+      "temple of triumph": 1
+     },
+     "life_cap": {
+      "battlefield forge": 1,
+      "island": 3,
+      "mana confluence": 2,
+      "mountain": 10,
+      "mystic monastery": 1,
+      "plains": 4,
+      "polluted delta": 1,
+      "temple of epiphany": 1,
+      "temple of triumph": 1
+     }
+    },
+    "hull": [
+     [
+      364,
+      59,
+      {
+       "battlefield forge": 2,
+       "flooded strand": 3,
+       "frontier bivouac": 1,
+       "island": 5,
+       "mana confluence": 1,
+       "mountain": 6,
+       "mystic monastery": 1,
+       "plains": 3,
+       "temple of epiphany": 1,
+       "temple of triumph": 1
+      }
+     ],
+     [
+      321,
+      3,
+      {
+       "island": 4,
+       "mountain": 11,
+       "mystic monastery": 2,
+       "plains": 5,
+       "polluted delta": 1,
+       "temple of epiphany": 1
+      }
+     ],
+     [
+      313,
+      0,
+      {
+       "island": 5,
+       "mountain": 10,
+       "mystic monastery": 3,
+       "plains": 5,
+       "temple of epiphany": 1
+      }
+     ]
+    ],
+    "own": [
+     310,
+     47
+    ]
+   }
+  },
+  {
+   "deck": "g002_6_3.dck",
+   "lands": {
+    "bloodstained mire": 1,
+    "evolving wilds": 1,
+    "flooded strand": 1,
+    "forest": 18,
+    "polluted delta": 1,
+    "windswept heath": 1
+   },
+   "costs": {
+    "genesis hydra": [
+     3,
+     2,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "nessian demolok": [
+     2,
+     5,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "hydra broodmaster": [
+     4,
+     6,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "nemesis of mortals": [
+     2,
+     6,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "become immense": [
+     2,
+     6,
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     0,
+     0,
+     5,
+     1,
+     0,
+     0
+    ],
+    "pheres-band thunderhoof": [
+     2,
+     5,
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "mistcutter hydra": [
+     3,
+     1,
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eidolon of blossoms": [
+     2,
+     4,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "awaken the bear": [
+     1,
+     3,
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "nylea's disciple": [
+     4,
+     4,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "swordwise centaur": [
+     2,
+     2,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "nessian wilds ravager": [
+     2,
+     6,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boon satyr": [
+     4,
+     3,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "elvish mystic": [
+     4,
+     1,
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      -20,
+      0
+     ],
+     "bloodfell caves": [
+      -20,
+      0
+     ],
+     "bloodstained mire": [
+      -26,
+      4
+     ],
+     "blossoming sands": [
+      -10,
+      0
+     ],
+     "caves of koilos": [
+      -20,
+      0
+     ],
+     "crucible of the spirit dragon": [
+      -20,
+      0
+     ],
+     "darksteel citadel": [
+      -20,
+      0
+     ],
+     "dismal backwater": [
+      -20,
+      0
+     ],
+     "evolving wilds": [
+      -9,
+      0
+     ],
+     "flooded strand": [
+      -26,
+      4
+     ],
+     "forest": [
+      0,
+      0
+     ],
+     "frontier bivouac": [
+      -10,
+      0
+     ],
+     "island": [
+      -20,
+      0
+     ],
+     "jungle hollow": [
+      -10,
+      0
+     ],
+     "llanowar wastes": [
+      0,
+      5
+     ],
+     "mana confluence": [
+      0,
+      11
+     ],
+     "mountain": [
+      -20,
+      0
+     ],
+     "mystic monastery": [
+      -20,
+      0
+     ],
+     "nomad outpost": [
+      -20,
+      0
+     ],
+     "nykthos, shrine to nyx": [
+      -26,
+      0
+     ],
+     "opulent palace": [
+      -10,
+      0
+     ],
+     "plains": [
+      -20,
+      0
+     ],
+     "polluted delta": [
+      -26,
+      4
+     ],
+     "radiant fountain": [
+      -20,
+      0
+     ],
+     "rugged highlands": [
+      -10,
+      0
+     ],
+     "sandsteppe citadel": [
+      -10,
+      0
+     ],
+     "scoured barrens": [
+      -20,
+      0
+     ],
+     "shivan reef": [
+      -20,
+      0
+     ],
+     "sliver hive": [
+      -20,
+      0
+     ],
+     "swamp": [
+      -20,
+      0
+     ],
+     "swiftwater cliffs": [
+      -20,
+      0
+     ],
+     "temple of abandon": [
+      -10,
+      0
+     ],
+     "temple of deceit": [
+      -20,
+      0
+     ],
+     "temple of enlightenment": [
+      -20,
+      0
+     ],
+     "temple of epiphany": [
+      -20,
+      0
+     ],
+     "temple of malady": [
+      -10,
+      0
+     ],
+     "temple of malice": [
+      -20,
+      0
+     ],
+     "temple of mystery": [
+      -10,
+      0
+     ],
+     "temple of plenty": [
+      -10,
+      0
+     ],
+     "temple of silence": [
+      -20,
+      0
+     ],
+     "temple of triumph": [
+      -20,
+      0
+     ],
+     "thornwood falls": [
+      -10,
+      0
+     ],
+     "tomb of the spirit dragon": [
+      -20,
+      0
+     ],
+     "tranquil cove": [
+      -20,
+      0
+     ],
+     "unknown shores": [
+      -20,
+      0
+     ],
+     "urborg, tomb of yawgmoth": [
+      -20,
+      0
+     ],
+     "wind-scarred crag": [
+      -20,
+      0
+     ],
+     "windswept heath": [
+      -2,
+      4
+     ],
+     "wooded foothills": [
+      -2,
+      4
+     ],
+     "yavimaya coast": [
+      0,
+      5
+     ]
+    },
+    "teacher": {
+     "curve": [
+      294,
+      0
+     ],
+     "no_confluence": [
+      294,
+      0
+     ],
+     "life_cap": [
+      294,
+      0
+     ]
+    },
+    "base": {
+     "curve": {
+      "forest": 22,
+      "nykthos, shrine to nyx": 1
+     },
+     "no_confluence": {
+      "forest": 22,
+      "nykthos, shrine to nyx": 1
+     },
+     "life_cap": {
+      "forest": 22,
+      "nykthos, shrine to nyx": 1
+     }
+    },
+    "hull": [
+     [
+      294,
+      0,
+      {
+       "forest": 22,
+       "nykthos, shrine to nyx": 1
+      }
+     ]
+    ],
+    "own": [
+     234,
+     18
+    ]
+   }
+  },
+  {
+   "deck": "d0016.dck",
+   "lands": {
+    "battlefield forge": 4,
+    "evolving wilds": 1,
+    "mountain": 11,
+    "plains": 4,
+    "temple of triumph": 4
+   },
+   "costs": {
+    "ashcloud phoenix": [
+     2,
+     4,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chained to the rocks": [
+     4,
+     1,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     8,
+     0,
+     0,
+     0,
+     0
+    ],
+    "flamewake phoenix": [
+     2,
+     3,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "goblin rabblemaster": [
+     4,
+     3,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "hordeling outburst": [
+     4,
+     3,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "lightning strike": [
+     4,
+     2,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "outpost siege": [
+     2,
+     4,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "seeker of the way": [
+     4,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "stoke the flames": [
+     4,
+     4,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "stormbreath dragon": [
+     4,
+     5,
+     [
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "valorous stance": [
+     1,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "wild slash": [
+     1,
+     1,
+     [
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      9,
+      13
+     ],
+     "bloodfell caves": [
+      -8,
+      0
+     ],
+     "bloodstained mire": [
+      0,
+      8
+     ],
+     "blossoming sands": [
+      -2,
+      2
+     ],
+     "caves of koilos": [
+      2,
+      9
+     ],
+     "crucible of the spirit dragon": [
+      -7,
+      2
+     ],
+     "darksteel citadel": [
+      -7,
+      2
+     ],
+     "dismal backwater": [
+      -11,
+      2
+     ],
+     "evolving wilds": [
+      -2,
+      2
+     ],
+     "flooded strand": [
+      2,
+      11
+     ],
+     "forest": [
+      -7,
+      2
+     ],
+     "frontier bivouac": [
+      -8,
+      0
+     ],
+     "island": [
+      -7,
+      2
+     ],
+     "jungle hollow": [
+      -11,
+      2
+     ],
+     "llanowar wastes": [
+      -7,
+      2
+     ],
+     "mana confluence": [
+      9,
+      28
+     ],
+     "mountain": [
+      0,
+      0
+     ],
+     "mystic monastery": [
+      2,
+      0
+     ],
+     "nomad outpost": [
+      2,
+      0
+     ],
+     "nykthos, shrine to nyx": [
+      -9,
+      2
+     ],
+     "opulent palace": [
+      -11,
+      2
+     ],
+     "plains": [
+      2,
+      2
+     ],
+     "polluted delta": [
+      -28,
+      10
+     ],
+     "radiant fountain": [
+      -7,
+      2
+     ],
+     "rugged highlands": [
+      -8,
+      0
+     ],
+     "sandsteppe citadel": [
+      -2,
+      2
+     ],
+     "scoured barrens": [
+      -2,
+      2
+     ],
+     "shivan reef": [
+      -1,
+      6
+     ],
+     "sliver hive": [
+      -7,
+      2
+     ],
+     "swamp": [
+      -7,
+      2
+     ],
+     "swiftwater cliffs": [
+      -8,
+      0
+     ],
+     "temple of abandon": [
+      -2,
+      0
+     ],
+     "temple of deceit": [
+      -5,
+      2
+     ],
+     "temple of enlightenment": [
+      4,
+      2
+     ],
+     "temple of epiphany": [
+      -1,
+      0
+     ],
+     "temple of malady": [
+      -5,
+      2
+     ],
+     "temple of malice": [
+      -1,
+      0
+     ],
+     "temple of mystery": [
+      -5,
+      2
+     ],
+     "temple of plenty": [
+      4,
+      2
+     ],
+     "temple of silence": [
+      4,
+      2
+     ],
+     "temple of triumph": [
+      8,
+      0
+     ],
+     "thornwood falls": [
+      -11,
+      2
+     ],
+     "tomb of the spirit dragon": [
+      -7,
+      2
+     ],
+     "tranquil cove": [
+      -2,
+      2
+     ],
+     "unknown shores": [
+      -7,
+      2
+     ],
+     "urborg, tomb of yawgmoth": [
+      -7,
+      2
+     ],
+     "wind-scarred crag": [
+      3,
+      0
+     ],
+     "windswept heath": [
+      2,
+      10
+     ],
+     "wooded foothills": [
+      0,
+      7
+     ],
+     "yavimaya coast": [
+      -7,
+      2
+     ]
+    },
+    "teacher": {
+     "curve": [
+      323,
+      14
+     ],
+     "no_confluence": [
+      323,
+      14
+     ],
+     "life_cap": [
+      323,
+      14
+     ]
+    },
+    "base": {
+     "curve": {
+      "battlefield forge": 1,
+      "mountain": 16,
+      "nykthos, shrine to nyx": 1,
+      "plains": 4,
+      "temple of enlightenment": 1,
+      "temple of triumph": 1
+     },
+     "no_confluence": {
+      "battlefield forge": 1,
+      "mountain": 16,
+      "nykthos, shrine to nyx": 1,
+      "plains": 4,
+      "temple of enlightenment": 1,
+      "temple of triumph": 1
+     },
+     "life_cap": {
+      "battlefield forge": 1,
+      "mountain": 16,
+      "nykthos, shrine to nyx": 1,
+      "plains": 4,
+      "temple of enlightenment": 1,
+      "temple of triumph": 1
+     }
+    },
+    "hull": [
+     [
+      323,
+      0,
+      {
+       "mountain": 16,
+       "mystic monastery": 1,
+       "nykthos, shrine to nyx": 1,
+       "plains": 4,
+       "temple of enlightenment": 1,
+       "temple of triumph": 1
+      }
+     ]
+    ],
+    "own": [
+     304,
+     9
+    ]
+   }
+  },
+  {
+   "deck": "mono_white_chained.dck",
+   "lands": {
+    "plains": 26
+   },
+   "costs": {
+    "chained to the rocks": [
+     4,
+     1,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     8,
+     0,
+     0,
+     0,
+     0
+    ],
+    "seeker of the way": [
+     4,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "brimaz, king of oreskos": [
+     4,
+     3,
+     [
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "banishing light": [
+     4,
+     3,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "raise the alarm": [
+     4,
+     2,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "soldier of the pantheon": [
+     4,
+     1,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "elspeth, sun's champion": [
+     2,
+     6,
+     [
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "wingmate roc": [
+     4,
+     5,
+     [
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "hushwing gryff": [
+     4,
+     3,
+     [
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      0,
+      0
+     ],
+     "bloodfell caves": [
+      -2,
+      0
+     ],
+     "bloodstained mire": [
+      5,
+      8
+     ],
+     "blossoming sands": [
+      -2,
+      0
+     ],
+     "caves of koilos": [
+      0,
+      0
+     ],
+     "crucible of the spirit dragon": [
+      0,
+      0
+     ],
+     "darksteel citadel": [
+      0,
+      0
+     ],
+     "dismal backwater": [
+      -2,
+      0
+     ],
+     "evolving wilds": [
+      -2,
+      0
+     ],
+     "flooded strand": [
+      0,
+      8
+     ],
+     "forest": [
+      0,
+      0
+     ],
+     "frontier bivouac": [
+      -2,
+      0
+     ],
+     "island": [
+      0,
+      0
+     ],
+     "jungle hollow": [
+      -2,
+      0
+     ],
+     "llanowar wastes": [
+      0,
+      0
+     ],
+     "mana confluence": [
+      0,
+      22
+     ],
+     "mountain": [
+      5,
+      0
+     ],
+     "mystic monastery": [
+      -2,
+      0
+     ],
+     "nomad outpost": [
+      -2,
+      0
+     ],
+     "nykthos, shrine to nyx": [
+      3,
+      0
+     ],
+     "opulent palace": [
+      -2,
+      0
+     ],
+     "plains": [
+      0,
+      0
+     ],
+     "polluted delta": [
+      -20,
+      6
+     ],
+     "radiant fountain": [
+      0,
+      0
+     ],
+     "rugged highlands": [
+      -2,
+      0
+     ],
+     "sandsteppe citadel": [
+      -2,
+      0
+     ],
+     "scoured barrens": [
+      -2,
+      0
+     ],
+     "shivan reef": [
+      0,
+      0
+     ],
+     "sliver hive": [
+      0,
+      0
+     ],
+     "swamp": [
+      0,
+      0
+     ],
+     "swiftwater cliffs": [
+      -2,
+      0
+     ],
+     "temple of abandon": [
+      -5,
+      0
+     ],
+     "temple of deceit": [
+      -5,
+      0
+     ],
+     "temple of enlightenment": [
+      -5,
+      0
+     ],
+     "temple of epiphany": [
+      -5,
+      0
+     ],
+     "temple of malady": [
+      -5,
+      0
+     ],
+     "temple of malice": [
+      -5,
+      0
+     ],
+     "temple of mystery": [
+      -5,
+      0
+     ],
+     "temple of plenty": [
+      -5,
+      0
+     ],
+     "temple of silence": [
+      -5,
+      0
+     ],
+     "temple of triumph": [
+      -5,
+      0
+     ],
+     "thornwood falls": [
+      -2,
+      0
+     ],
+     "tomb of the spirit dragon": [
+      0,
+      0
+     ],
+     "tranquil cove": [
+      -2,
+      0
+     ],
+     "unknown shores": [
+      0,
+      0
+     ],
+     "urborg, tomb of yawgmoth": [
+      0,
+      0
+     ],
+     "wind-scarred crag": [
+      -2,
+      0
+     ],
+     "windswept heath": [
+      0,
+      6
+     ],
+     "wooded foothills": [
+      5,
+      6
+     ],
+     "yavimaya coast": [
+      0,
+      0
+     ]
+    },
+    "teacher": {
+     "curve": [
+      325,
+      0
+     ],
+     "no_confluence": [
+      325,
+      0
+     ],
+     "life_cap": [
+      325,
+      0
+     ]
+    },
+    "base": {
+     "curve": {
+      "mountain": 2,
+      "nykthos, shrine to nyx": 2,
+      "plains": 22
+     },
+     "no_confluence": {
+      "mountain": 2,
+      "nykthos, shrine to nyx": 2,
+      "plains": 22
+     },
+     "life_cap": {
+      "mountain": 2,
+      "nykthos, shrine to nyx": 2,
+      "plains": 22
+     }
+    },
+    "hull": [
+     [
+      325,
+      0,
+      {
+       "mountain": 2,
+       "nykthos, shrine to nyx": 2,
+       "plains": 22
+      }
+     ]
+    ],
+    "own": [
+     293,
+     0
+    ]
+   }
+  },
+  {
+   "deck": "d1078.dck",
+   "lands": {
+    "caves of koilos": 2,
+    "forest": 2,
+    "llanowar wastes": 3,
+    "plains": 2,
+    "sandsteppe citadel": 4,
+    "temple of malady": 4,
+    "temple of silence": 4,
+    "urborg, tomb of yawgmoth": 1,
+    "windswept heath": 4
+   },
+   "costs": {
+    "abzan charm": [
+     4,
+     3,
+     [
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "bile blight": [
+     3,
+     2,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "courser of kruphix": [
+     4,
+     3,
+     [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     1,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "elspeth, sun's champion": [
+     3,
+     6,
+     [
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "end hostilities": [
+     1,
+     5,
+     [
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "hero's downfall": [
+     4,
+     3,
+     [
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "murderous cut": [
+     1,
+     5,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     0,
+     0,
+     4,
+     1,
+     0,
+     0
+    ],
+    "read the bones": [
+     2,
+     3,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "siege rhino": [
+     4,
+     4,
+     [
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "tasigur, the golden fang": [
+     2,
+     6,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     1,
+     0,
+     5,
+     0,
+     0,
+     0
+    ],
+    "thoughtseize": [
+     4,
+     1,
+     [
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "ugin, the spirit dragon": [
+     1,
+     8,
+     [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "utter end": [
+     1,
+     4,
+     [
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "java": {
+    "delta": {
+     "battlefield forge": [
+      1,
+      1
+     ],
+     "bloodfell caves": [
+      -1,
+      1
+     ],
+     "bloodstained mire": [
+      1,
+      5
+     ],
+     "blossoming sands": [
+      0,
+      2
+     ],
+     "caves of koilos": [
+      4,
+      3
+     ],
+     "crucible of the spirit dragon": [
+      -6,
+      -2
+     ],
+     "darksteel citadel": [
+      -6,
+      -2
+     ],
+     "dismal backwater": [
+      -1,
+      1
+     ],
+     "evolving wilds": [
+      -1,
+      3
+     ],
+     "flooded strand": [
+      3,
+      5
+     ],
+     "forest": [
+      -1,
+      -3
+     ],
+     "frontier bivouac": [
+      -3,
+      1
+     ],
+     "island": [
+      -8,
+      -2
+     ],
+     "jungle hollow": [
+      -1,
+      1
+     ],
+     "llanowar wastes": [
+      0,
+      2
+     ],
+     "mana confluence": [
+      4,
+      11
+     ],
+     "mountain": [
+      -6,
+      -2
+     ],
+     "mystic monastery": [
+      -2,
+      4
+     ],
+     "nomad outpost": [
+      2,
+      3
+     ],
+     "nykthos, shrine to nyx": [
+      -6,
+      -2
+     ],
+     "opulent palace": [
+      -1,
+      1
+     ],
+     "plains": [
+      1,
+      -2
+     ],
+     "polluted delta": [
+      1,
+      5
+     ],
+     "radiant fountain": [
+      -3,
+      -1
+     ],
+     "rugged highlands": [
+      -3,
+      1
+     ],
+     "sandsteppe citadel": [
+      2,
+      2
+     ],
+     "scoured barrens": [
+      2,
+      3
+     ],
+     "shivan reef": [
+      -3,
+      -1
+     ],
+     "sliver hive": [
+      -3,
+      -1
+     ],
+     "swamp": [
+      0,
+      0
+     ],
+     "swiftwater cliffs": [
+      -7,
+      1
+     ],
+     "temple of abandon": [
+      -3,
+      -1
+     ],
+     "temple of deceit": [
+      -1,
+      1
+     ],
+     "temple of enlightenment": [
+      -2,
+      2
+     ],
+     "temple of epiphany": [
+      -7,
+      -1
+     ],
+     "temple of malady": [
+      -1,
+      1
+     ],
+     "temple of malice": [
+      -1,
+      2
+     ],
+     "temple of mystery": [
+      -2,
+      -1
+     ],
+     "temple of plenty": [
+      1,
+      0
+     ],
+     "temple of silence": [
+      2,
+      3
+     ],
+     "temple of triumph": [
+      -1,
+      2
+     ],
+     "thornwood falls": [
+      -2,
+      0
+     ],
+     "tomb of the spirit dragon": [
+      -3,
+      1
+     ],
+     "tranquil cove": [
+      -4,
+      2
+     ],
+     "unknown shores": [
+      -3,
+      1
+     ],
+     "urborg, tomb of yawgmoth": [
+      6,
+      0
+     ],
+     "wind-scarred crag": [
+      -4,
+      2
+     ],
+     "windswept heath": [
+      1,
+      7
+     ],
+     "wooded foothills": [
+      0,
+      4
+     ],
+     "yavimaya coast": [
+      -1,
+      2
+     ]
+    },
+    "teacher": {
+     "curve": [
+      377,
+      62
+     ],
+     "no_confluence": [
+      377,
+      37
+     ],
+     "life_cap": [
+      370,
+      48
+     ]
+    },
+    "base": {
+     "curve": {
+      "forest": 3,
+      "llanowar wastes": 2,
+      "mana confluence": 4,
+      "plains": 2,
+      "polluted delta": 1,
+      "sandsteppe citadel": 1,
+      "swamp": 9,
+      "temple of malady": 2,
+      "temple of silence": 1,
+      "windswept heath": 1
+     },
+     "no_confluence": {
+      "bloodstained mire": 1,
+      "caves of koilos": 3,
+      "forest": 3,
+      "llanowar wastes": 2,
+      "plains": 1,
+      "sandsteppe citadel": 2,
+      "swamp": 9,
+      "temple of silence": 2,
+      "windswept heath": 2,
+      "wooded foothills": 1
+     },
+     "life_cap": {
+      "bloodstained mire": 1,
+      "blossoming sands": 1,
+      "forest": 4,
+      "mana confluence": 4,
+      "plains": 3,
+      "polluted delta": 1,
+      "swamp": 7,
+      "temple of abandon": 1,
+      "temple of malady": 2,
+      "urborg, tomb of yawgmoth": 1,
+      "windswept heath": 1
+     }
+    },
+    "hull": [
+     [
+      391,
+      36,
+      {
+       "bloodstained mire": 1,
+       "caves of koilos": 1,
+       "forest": 3,
+       "jungle hollow": 1,
+       "llanowar wastes": 4,
+       "nomad outpost": 1,
+       "plains": 1,
+       "sandsteppe citadel": 1,
+       "swamp": 5,
+       "temple of deceit": 1,
+       "temple of silence": 3,
+       "windswept heath": 3,
+       "wooded foothills": 1
+      }
+     ],
+     [
+      388,
+      17,
+      {
+       "forest": 3,
+       "jungle hollow": 2,
+       "llanowar wastes": 4,
+       "nomad outpost": 1,
+       "plains": 2,
+       "sandsteppe citadel": 1,
+       "swamp": 3,
+       "temple of enlightenment": 1,
+       "temple of silence": 3,
+       "urborg, tomb of yawgmoth": 3,
+       "windswept heath": 3
+      }
+     ],
+     [
+      378,
+      -8,
+      {
+       "blossoming sands": 1,
+       "forest": 6,
+       "nomad outpost": 1,
+       "plains": 2,
+       "sandsteppe citadel": 1,
+       "swamp": 5,
+       "temple of abandon": 1,
+       "temple of malady": 2,
+       "temple of silence": 2,
+       "urborg, tomb of yawgmoth": 2,
+       "windswept heath": 3
+      }
+     ],
+     [
+      374,
+      -13,
+      {
+       "bloodstained mire": 1,
+       "blossoming sands": 1,
+       "forest": 7,
+       "jungle hollow": 1,
+       "plains": 2,
+       "sandsteppe citadel": 2,
+       "swamp": 6,
+       "temple of malady": 2,
+       "temple of plenty": 1,
+       "temple of silence": 1,
+       "windswept heath": 2
+      }
+     ],
+     [
+      321,
+      -32,
+      {
+       "forest": 10,
+       "plains": 4,
+       "polluted delta": 1,
+       "swamp": 7,
+       "temple of malady": 1,
+       "temple of plenty": 2,
+       "urborg, tomb of yawgmoth": 1
+      }
+     ],
+     [
+      316,
+      -33,
+      {
+       "evolving wilds": 1,
+       "forest": 9,
+       "frontier bivouac": 1,
+       "plains": 4,
+       "polluted delta": 1,
+       "sandsteppe citadel": 1,
+       "swamp": 3,
+       "temple of malady": 2,
+       "temple of plenty": 1,
+       "urborg, tomb of yawgmoth": 2,
+       "wooded foothills": 1
+      }
+     ],
+     [
+      254,
+      -42,
+      {
+       "evolving wilds": 4,
+       "forest": 11,
+       "jungle hollow": 1,
+       "plains": 2,
+       "polluted delta": 1,
+       "swamp": 3,
+       "temple of malady": 1,
+       "temple of plenty": 2,
+       "windswept heath": 1
+      }
+     ]
+    ],
+    "own": [
+     353,
+     41
+    ]
+   }
+  }
+ ]
+}

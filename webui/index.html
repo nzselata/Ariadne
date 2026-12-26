@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ariadne</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Draft against seven AI drafters, build a deck, then play it against theirs. Free, in your browser.">
+<meta property="og:title" content="Ariadne">
+<meta property="og:description" content="Draft against seven AI drafters, build a deck, then play it against theirs. Free, in your browser.">
+<meta property="og:image" content="https://ariadne.hubris.nz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header id="top">
+  <span id="title"><img src="favicon.svg" alt="" class="titleIcon">Ariadne</span>
+  <span id="eventBar" style="display:none"><select id="eventSel"></select> <button id="newEvent" class="ghost">New draft</button></span>
+  <span><span id="status"></span> <button id="endEvent" class="danger" style="display:none">End event</button></span>
+</header>
+<div id="failBar" class="hidden"><span id="failMsg"></span> <button id="resumeEvent">Resume this event</button>
+  <button id="failNew" class="ghost">Start a new draft</button></div>
+
+<main>
+  <section id="login" class="screen">
+    <img id="loginLogo" src="logo.svg" alt="Ariadne">
+    <h1>Draft and play against Ariadne</h1>
+    <p>Draft a core set in a pod with seven Ariadne drafters, build a 40-card deck, then play best-of-three
+      matches against the seven decks of your pod, each played by Ariadne, for as many rounds as you like.</p>
+    <!-- Not a <form>, and the code not a credential: Safari's and iCloud Keychain's "save password" prompt fires on a
+         submitted sign-in form, anchors to the field, and stays on screen once the page swaps to the app. -->
+    <div id="loginForm">
+      <label>Invite code <input id="code" type="text" name="invite" autocomplete="off" autocapitalize="off"
+        autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other"></label>
+      <button type="button" id="loginBtn">Enter</button>
+    </div>
+    <p class="err" id="loginErr"></p>
+    <div id="codeAsk" class="hidden">
+      <h3>No code yet? Get one here</h3>
+      <div id="codeForm">
+        <label>Your Arena Limited rank
+        <select id="rankLimited">
+          <option value="" selected disabled>choose</option>
+          <option>Bronze</option>
+          <option>Silver</option>
+          <option>Gold</option>
+          <option>Platinum</option>
+          <option>Diamond</option>
+          <option>Mythic</option>
+          <option value="None">I don't play ranked Limited</option>
+          <option value="Declined">Prefer not to say</option>
+        </select></label>
+        <label>Constructed rank (optional)
+        <select id="rankConstructed">
+          <option value="" selected>skip</option>
+          <option>Bronze</option>
+          <option>Silver</option>
+          <option>Gold</option>
+          <option>Platinum</option>
+          <option>Diamond</option>
+          <option>Mythic</option>
+          <option value="None">I don't play ranked Constructed</option>
+        </select></label>
+        <button type="button" id="codeBtn">Get a code</button>
+      </div>
+      <p class="err" id="codeErr"></p>
+    </div>
+    <p id="codeGiven" class="hidden">Your code is <b id="codeShown"></b>. <b>Save it</b>: it is how you get back to
+      your games, and nobody else can look it up for you.</p>
+    <p class="hint" id="codeMail"><span id="codeMailLead">No code yet?</span> <a href="mailto:brainhaver@hubris.nz?subject=Ariadne%20invite%20code%20request">Request one by
+      email</a> (brainhaver@hubris.nz).</p>
+    <p class="hint" id="formats"></p>
+    <p class="hint"><a href="consent.html" target="_blank">About these games</a></p>
+    <p class="hint">Ariadne is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy;Wizards of the Coast LLC.</p>
+  </section>
+
+  <section id="consent" class="screen">
+    <div id="consentText" class="statement"></div>
+    <div id="consentPrior" class="statement hidden">
+      <h3>Games you have already played</h3>
+      <p>The games you played before this page existed were recorded in the same way. Agreeing here covers them
+        too. If you would rather they were not used, tick the box and they will be left out.</p>
+      <label><input type="checkbox" id="leaveOutPrior"> Leave out the games I played before today.</label>
+    </div>
+    <p><button id="agree">I agree, start playing</button></p>
+    <p class="hint">If you don't agree, just close this page: nothing is played or recorded.</p>
+    <p class="err" id="consentErr"></p>
+  </section>
+
+  <section id="lobby" class="screen">
+    <h1>Choose a set to draft</h1>
+    <div id="sets"></div>
+    <p class="hint">Hover a card to see it larger.</p>
+  </section>
+
+  <section id="draft" class="screen">
+    <h2 id="draftTitle"></h2>
+    <p class="hint">Click a card to pick it. On a touch screen, the first tap shows it large; tap it again to pick it.</p>
+    <div id="pack" class="cards"></div>
+    <h3>Your picks (<span id="poolCount">0</span>)</h3>
+    <div id="pool" class="cards small"></div>
+  </section>
+
+  <section id="build" class="screen">
+    <h2>Build your deck: <span id="deckCount">0</span> cards (at least 40)</h2>
+    <p class="hint">Click a card to move it between your deck and your sideboard. Add basic lands below.</p>
+    <div id="basics"></div>
+    <button id="submitDeck">Submit deck</button>
+    <p class="err" id="buildErr"></p>
+    <h3>Deck</h3>
+    <div id="deckCards" class="cards small"></div>
+    <h3>Sideboard</h3>
+    <div id="sideCards" class="cards small"></div>
+  </section>
+
+  <section id="match" class="screen">
+    <div id="board">
+      <svg id="arrows" aria-hidden="true">
+        <defs>
+          <marker id="head-attack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a5a"/></marker>
+          <marker id="head-block" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4dd28a"/></marker>
+          <marker id="head-target" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffa53d"/></marker>
+        </defs>
+      </svg>
+      <div id="opp" class="player"></div>
+      <div id="middle">
+        <div id="phase"></div>
+        <div id="stack"></div>
+        <div id="promptBar">
+          <span id="promptMsg"></span>
+          <span id="buttons"><button id="b1"></button><button id="b2"></button></span>
+        </div>
+      </div>
+      <div id="me" class="player"></div>
+      <div id="hand"></div>
+    </div>
+    <aside id="side">
+      <div id="detail"><div class="hint">Point at a card to see it here.</div></div>
+      <div id="matchInfo"></div>
+      <p class="hint">Phase strips: lit steps are where you get priority; click one to change it.</p>
+      <h3>Game log <span class="hint">(click a line to flag a move by Ariadne)</span></h3>
+      <ol id="log"></ol>
+      <button id="concede" class="danger">Concede game</button>
+      <button id="concedeMatch" class="danger">Concede match</button>
+    </aside>
+  </section>
+
+  <section id="done" class="screen">
+    <h1>Thanks for playing!</h1>
+    <ul id="results"></ul>
+    <p>Your games are recorded, anonymously (<a href="consent.html" target="_blank">about these games</a>). If
+      something felt wrong, tell the person who invited you.</p>
+    <button id="again">Draft another set</button>
+  </section>
+</main>
+
+<div id="overlay" class="hidden"><div id="dialog"></div></div>
+<!-- Why a tester leaves an event: its own box, because #overlay is redrawn from the game's state. -->
+<div id="leaveBox" class="hidden"><div class="leaveDialog">
+  <h3 id="leaveTitle"></h3>
+  <p class="hint" id="leaveSub"></p>
+  <div id="leaveBtns" class="opts"></div>
+  <label>Anything else? (optional, nothing personal) <input id="leaveNote" maxlength="300" autocomplete="off"></label>
+  <p><button id="leaveCancel" class="ghost">Cancel</button></p>
+</div></div>
+<div id="zoom" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

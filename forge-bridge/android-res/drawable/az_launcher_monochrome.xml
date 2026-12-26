@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon layer: only alpha is read, so the card is an outline (card minus face) around the network. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="-10" android:pivotX="54" android:pivotY="54">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M41,30 H67 A4,4 0 0 1 71,34 V74 A4,4 0 0 1 67,78 H41 A4,4 0 0 1 37,74 V34 A4,4 0 0 1 41,30 Z M42,33.5 H66 A2,2 0 0 1 68,35.5 V72.5 A2,2 0 0 1 66,74.5 H42 A2,2 0 0 1 40,72.5 V35.5 A2,2 0 0 1 42,33.5 Z"/>
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round"
+            android:pathData="M46,42 L50,54 M46,42 L58,54 M54,42 L50,54 M54,42 L58,54 M62,42 L50,54 M62,42 L58,54 M50,54 L54,66 M58,54 L54,66"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M43,42 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M51,42 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M59,42 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M47,54 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M55,54 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M51,66 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 "/>
+    </group>
+</vector>

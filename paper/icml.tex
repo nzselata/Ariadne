@@ -1,0 +1,1540 @@
+% \anontrue hides the author block and the acknowledgments; \anonfalse shows them.
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\newif\ifanon
+\anontrue
+\ifanon\usepackage{icml2027}\else\usepackage[preprint]{icml2027}\fi
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=teal!70!black,citecolor=teal!70!black,urlcolor=teal!70!black}
+\ifanon\else\hypersetup{pdfsubject={Preprint}}\fi
+\newcommand{\plaintitle}{When the Cards Are the Rules: Human-Level Drafting, Deck Building and Play in Magic: The Gathering}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\crefname{proposition}{Proposition}{Propositions}
+
+% A share with its standard error in small type.
+\newcommand{\se}[2]{#1\,{\scriptsize$\pm$.#2}}
+\newcommand{\E}{\mathbb{E}}
+
+% Checked for color-blind separation and contrast on white: our agent, people. Programs are gray, as context.
+\definecolor{ours}{HTML}{D9480F}
+\definecolor{oursoft}{HTML}{FCEBE2}
+\definecolor{people}{HTML}{2A6FC9}
+\definecolor{peoplesoft}{HTML}{E6EEF9}
+\definecolor{other}{HTML}{6B7280}
+
+\icmltitlerunning{Human-Level Drafting, Deck Building and Play in Magic: The Gathering}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{When the Cards Are the Rules:\\Human-Level Drafting, Deck Building and Play in \emph{Magic: The Gathering}}
+  \begin{icmlauthorlist}
+    \icmlauthor{Nadav Elata}{cmt}
+  \end{icmlauthorlist}
+  \icmlaffiliation{cmt}{ML Engineering, CMT.AI, Cambridge, MA, USA}
+  \icmlcorrespondingauthor{Nadav Elata}{nelata@cmtelematics.com}
+  \icmlcorrespondingauthor{Nadav Elata}{nadav.elata@gmail.com}
+  \icmlkeywords{Magic: The Gathering, card games, hidden information, self-play, rollouts, drafting, hierarchical games, evaluation}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\hypersetup{pdftitle={\plaintitle}}% the style's own version drops the space at the line break
+
+\begin{abstract}
+More than thirty years after the release of \emph{Magic: The Gathering}, no program has been shown to play the full
+game at the level of experienced people. Its rules are written on its cards, and any card may change how the game, or
+another card, works; it is partly decided before it begins, when players draft and build their decks; and several
+times a year new cards reset what is worth drafting. We present an agent that drafts, builds and plays in Limited, the
+format that begins with a draft, under the full rules and at human level: in tests with 205 volunteers on six sets of
+cards it won 53\% of its matches against players ranked below the top rank, or 49\% if matches that they gave up partway are
+credited by the odds at that point, and 31\% against players who hold it. It wins 80\% against the stronger of the two main open-source engines' AIs. We train its play by replaying games from the
+same shuffle with one decision changed, and show that such a replay, played to the end, gives an unbiased label of
+what the decision was worth to a player who cannot see the hidden cards, so that hidden cards can be searched in
+training instead of during play. Because volunteers who are losing tend to leave, scoring each session as won or lost
+can credit an agent with as much as 73\% against its equals; we prove this, and that scoring finished matches errs,
+under mild conditions, only against the agent. Having our agent and the engine's AI play each other's decks shows that
+about a third of our agent's edge (17--54\% across settings) is won before play starts. All training ran on one
+workstation with a consumer GPU.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+\suppressfloats[t]% keeps Figure 1 out of the left column, so that it opens the right one
+
+Programs play chess, Go, poker, Stratego and StarCraft~II at expert level or
+beyond~\citep{silver2018alphazero,brown2019pluribus,sokota2026scalable,vinyals2019alphastar}.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.0715cm,y=0.45cm,font=\footnotesize,ci/.style={line width=1.6pt,line cap=round}]
+  \fill[oursoft] (52.2,6.52) rectangle (165.2,7.48);
+  \foreach \x in {90,100,...,140} {\draw[gray!25] (\x,0.45)--(\x,8.6); \node[font=\scriptsize,anchor=north] at (\x,0.4) {\x};}
+  \draw[gray!60] (88.5,0.45)--(141,0.45);
+  \foreach \y/\t in {8/{Mythic (top rank)},7/{\textbf{Our agent}},6/{Diamond, Platinum},5/{Gold, Silver, Bronze},4/{Rank not given},3/{Forge's AI},2/{XMage's AI},1/{Random play}}
+    \node[anchor=east,inner sep=1pt] at (88,\y) {\strut\t};
+  % people, placed by their matches against our agent
+  \foreach \y/\x/\l/\h in {8/129.4/120.8/137.8,6/118.1/113.1/123.1,5/115.9/110.2/121.6,4/106.9/99.4/114.7} {
+    \draw[people,ci] (\l,\y)--(\h,\y); \fill[people,draw=white,line width=0.5pt] (\x,\y) circle[radius=2.8pt];}
+  % programs
+  \draw[other,ci] (89.9,2)--(94.9,2);
+  \foreach \x/\y in {100/3,92.4/2} \fill[other,draw=white,line width=0.5pt] ($(\x,\y)+(-2.5pt,-2.5pt)$) rectangle ($(\x,\y)+(2.5pt,2.5pt)$);
+  \draw[other,-{Stealth[length=4pt]},line width=1pt] (95.5,1)--(89.2,1);
+  \node[anchor=west,font=\scriptsize,black!70,fill=white,inner sep=1.2pt] at (96.2,1) {far to the left, at 0};
+  % our agent
+  \draw[ours,ci] (117.4,7)--(119.6,7);
+  \fill[ours,draw=white,line width=0.5pt] ($(118.5,7)+(0,4pt)$)--($(118.5,7)+(4pt,0)$)--($(118.5,7)+(0,-4pt)$)--($(118.5,7)+(-4pt,0)$)--cycle;
+  % columns
+  \node[font=\scriptsize,align=center,anchor=south,inner xsep=0pt] at (146.6,8.55) {People};
+  \node[font=\scriptsize,align=center,anchor=south,inner xsep=0pt] at (159,8.55) {Matches\\[-1.5pt]we won};
+  \foreach \y/\n/\w in {8/28/31\%,6/79/51\%,5/57/55\%,4/41/70\%,3/{--}/80\%} {\node at (146.6,\y) {\strut\n}; \node at (159,\y) {\strut\w};}
+  \node[font=\scriptsize,anchor=north,align=center] at (114.7,-0.45) {Skill: random play is 0, Forge's AI is 100,\\[-1pt]and a lead of 10 wins 62\% of games};
+\end{tikzpicture}
+\caption{Our agent among people and programs, in order of skill. People are grouped by their rank on the game's official
+online ladder and placed by their matches against our agent; programs are placed by their results against one another.
+Forge and XMage are the two main open-source engines. Forge's AI is 100 by definition; each bar is the 95\% interval of the result that places its point (\cref{app:scale}). The columns give the
+number of people and the share of best-of-three matches that our agent won.}
+\label{fig:ladder}
+\end{figure}
+\emph{Magic: The Gathering} (Magic) is missing from the list. It has been in print since 1993 and is ``popular and
+famously complicated''~\citep{churchill2020turing}, yet the opponents built into the
+open-source engines that run the game follow hand-written heuristics, learned agents have with one exception stayed near that level, and none has been shown to
+hold its own against experienced people in the full game (\cref{sec:related}). The reason is that Magic withholds
+three things that most earlier successes could rely on: fixed rules, a given starting position, and a game that stays
+the same.
+
+\paragraph{The cards are the rules.} The rules of chess fit on a page and do not change during a game. Magic has more
+than 32{,}000 different cards~\citep{scryfall}, released in sets of a few hundred, and nearly every one carries its own
+text, which can add a rule, suspend one or rewrite another card. One card in the sets we play says: ``You can't lose the game and your opponents can't win the
+game.'' Another takes control of an opponent's creature. Played on the first, it moves that protection to its own player, and
+an opponent who had already run out of life loses on the spot (\cref{app:primer} names the two cards). No rule was
+written for this pair. The result follows from the two texts, and 32{,}000 cards make half a billion pairs. The difficulty can be proved: in
+general, playing optimally is at least as hard as the halting problem~\citep{churchill2020turing}, and even deciding whether a single
+move is legal is coNP-complete~\citep{chatterjee2016legality}.
+
+\paragraph{The game begins before play.} Chess players are handed a position; Magic players build theirs. In
+\emph{Limited}, the format we study, eight people sit around a table. Each opens a pack of about fifteen cards, keeps
+one and passes the rest to a neighbor until the pack is gone; after three packs everyone holds about 45 cards. This is
+the \emph{draft}. Each player then chooses about 23 of those cards for a deck, one of some four trillion choices, adds
+\emph{lands}, which pay for the other cards, to make 40, and plays matches with it. The 23 strongest cards need not make the strongest deck. Cards are
+paid for with \emph{mana}, which comes in five colors and mostly from lands; a player who draws too few lands, or lands
+of the wrong colors, is left holding strong cards that cannot be played. Choosing well is thus a game about the game, a
+\emph{metagame}: what a card is worth depends on the cards around it, on what the neighbors are taking, and on who will
+play the deck. Most of that is unknown when the card is picked. It shows only in games, where the shuffle hides it: even
+between our agent and a much weaker program, the shuffle alone decides the winner about three times in five
+(\cref{sec:programs}).
+
+\paragraph{The game does not stay the same.} The publisher has released between four and seven new sets a year since
+2019~\citep{scryfall}, each with hundreds of cards, new rules text and new values to learn. Even within one set the
+target moves. A draft is paid by play, so when play improves, what was worth drafting can change.
+
+\paragraph{Why it matters.} None of these difficulties is unique to Magic. The card game Hearthstone also puts rules on
+its cards~\citep{hoover2020hearthstone}, the team game Dota~2 also opens with a draft and is revised while people play
+it~\citep{berner2019dota}, and a fourth difficulty, hidden cards, is the heart of poker. But few games besides Magic and its close
+relatives combine them all, and a method that handles one of them often relies on the others being absent. Poker programs weigh
+every hand an opponent may hold, which is possible because the deck is known and a hold'em hand is one of 1{,}326. The Dota~2 program
+OpenAI Five drafted by scoring every line-up, which was possible because it played only 17 heroes. In Magic the opponent's
+deck is itself unknown, a draft can produce more decks than any program could score, and a few months later the cards are
+replaced.
+
+The combination matters because it also occurs in decisions with real consequences. A clothing retailer, for example, commits
+to a season's line before it knows what rivals will offer; the items help or hurt one another's sales, the profit depends on
+the pricing and selling that follow, and the next season needs a new line. Such decisions are hard to study where they arise.
+A season happens only once, and nobody can run it again with one choice changed to see what that choice was worth. Magic has
+the same difficulties, but its games can be replayed: from the same shuffle, with one decision changed, as often as we like.
+That makes it a place to develop and test methods for decisions of this kind.
+
+\paragraph{This paper.} We present an agent that drafts, builds and plays under the full rules, in the open-source
+engine Forge~\citep{forge}. \Cref{fig:ladder} places it: level with ranked players below the top rank, behind the
+players who hold that rank, and far above the engines' own AIs. Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{A human-level agent for the whole game} (\cref{sec:system,sec:humantester}). As far as we know it is
+  the first agent for full-rules Magic to be tested against people: 205 volunteers and 896 matches, drafting and deck
+  building included.
+  \item \textbf{Hidden cards are searched in training, not at play} (\cref{sec:replays}). Each training game is
+  replayed from the same shuffle with one decision changed. We show that a replay played to the end gives an unbiased
+  label of what the decision was worth to a player who cannot see the hidden cards, with noise bounded by how often the
+  change alters the winner; that it avoids the known error of searching guessed hands as if they were visible; and where our
+  implementation departs from this ideal (\cref{app:proofs}).
+  \item \textbf{A pod evaluation that survives quitting} (\cref{sec:quitting,sec:humantester}). A volunteer drafts against
+  seven copies of the agent and then plays against their decks, so one event tests drafting, building and play. We work out what three
+  natural scores measure when testers may leave, and show that one can turn equality into a clear win.
+  \item \textbf{Two games, measured apart} (\cref{sec:levels,sec:unseen}). Exchanging the players
+  of drafted decks separates what is won in the draft from what is won at the table. On a set released a decade after most of the
+  training sets, about half of the playing edge carries over, and the draft recovers once it is given the new cards'
+  values.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Related work}\label{sec:related}
+
+\paragraph{Magic.} Peer-reviewed work has played reduced versions of the game or parts of it. On a Magic of lands and creatures
+without rules text, Monte Carlo search~\citep{ward2009mcts} and ensemble determinization~\citep{cowling2012ensemble}
+were studied, and a hand-built expert player won 42\% of games against strong local players; \citet{alvin2021flairs}
+replaced two of the choices of Forge's AI and reached parity with it. Learned agents for the full game appear only in
+preprints and repositories (\cref{app:relatedmagic}). They learn a policy alone~\citep{maiorino_xmagerl,mtgkernel},
+search with the opponent's cards visible~\citep{magezero} or over sampled hands~\citep{draftzero}, or start as a clone
+of a search bot and train against it~\citep{magiclp}. The last wins about two thirds of games against Forge's AI on one
+set; the others that were measured are level with XMage's weaker AI or below it. None is evaluated against people.
+
+\paragraph{Games won before play.} \Cref{tab:games} compares what there was to choose in games that programs have learned.
+Two-stage card games have been learned at a smaller scale. In Legends of Code and Magic, built for
+research~\citep{kowalski2023locm}, drafts were trained on the results of games~\citep{vieira2020drafting}, and then draft and
+battle together as one long game~\citep{byterl}; that agent won both tracks of the competition, though its play proved
+exploitable~\citep{haluska2024byterl}. The same approach, in Hearthstone~\citep{hoover2020hearthstone} with three heroes and
+about 350 cards, beat a leading streamer, deck building included~\citep{xiao2023hearthstone}. OpenAI Five drafted by scoring every
+line-up of its 17 heroes with the trained player~\citep{berner2019dota}. The best Stratego program trains one network to
+arrange its 40 pieces and another to move them, both on the outcomes of the same games~\citep{sokota2026scalable}. Competitive
+Pok\'emon joins a vast choice of teams to hidden information and rules that rotate; recent agents for it play teams that people
+built and leave the building open~\citep{angliss2026vgcbench,yu2026pokai}. To what these programs had to choose, Magic adds a
+table of drafters who take cards from one another, a far larger pool of cards, and sets that are replaced. We train its two games in turn, keep what cards are worth outside
+the networks, and measure what each game contributes. Models of Magic drafts imitate human picks instead, agreeing with
+two thirds to 71\% of them on the sets they were trained on and 51--60\% on
+others~\citep{bertram2025urzagpt,ward2026draftfm,czerner2025puder,bertram2024generalised}, or predict deck strength from
+picks~\citep{rigaux2026deckstrength}; they do not play.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{5.15cm}@{}}
+\toprule
+Game & Chosen before play \\
+\midrule
+Chess, Go & nothing \\
+Hold'em poker & nothing: 52 cards are dealt \\
+Stratego & where to place 40 given pieces \\
+Dota 2 (OpenAI Five) & two teams of its 17 heroes (4.9 million) \\
+Pok\'emon (doubles) & four of six given creatures, two of them to lead (90) \\
+Legends of Code and Magic & 30 cards, one of three at a time, from a pool of 160 \\
+Hearthstone (reduced) & 30 cards, from about 350 \\
+\textbf{Magic} (this paper) & 45 cards, from sets with 1{,}010, against seven other drafters; then 23
+of the 45 (four trillion), and lands \\
+\bottomrule
+\end{tabular}
+\caption{What programs had to choose before play, and in parentheses in how many ways. The 1{,}010 cards are those of the six sets that we play against people;
+nearly all carry rules of their own.}
+\label{tab:games}
+\end{table}
+
+\paragraph{Hidden information.} Poker has been mastered by searches that weigh every hand an opponent may hold, with learned or
+computed values~\citep{brown2018libratus,brown2019pluribus,brown2020rebel,schmid2023sog}. Where hidden states are too many for
+that, a common shortcut deals the hidden cards at random and searches each deal as if it were
+visible~\citep{long2010pimc,cowling2012ensemble}. Its plans can then rely on cards that the player cannot see, an error called
+strategy fusion~\citep{frank1998search}. In Stratego, where the pieces can be hidden in more than $10^{33}$ arrangements,
+regularized self-play without search first reached expert level~\citep{perolat2022stratego}, and the first superhuman program
+adds search during play~\citep{sokota2026scalable}. A network trained on self-play guesses the hidden pieces, each move is tried
+against many guesses, and from there the program's own policy plays both sides. That policy sees only what its player may see,
+which rules out strategy fusion. We compare actions in the same way, but in training, where nothing has to be guessed: the
+cards as dealt are themselves a fair draw from what the player should believe (\cref{sec:replays}). Other systems show hidden
+cards to the learner but not to the player, as inputs that are phased out~\citep{li2020suphx} or in the value function
+only~\citep{yang2022perfectdou}, or learn from the results of whole sampled games~\citep{zha2021douzero}. In our training
+the hidden cards are only the world in which alternatives are played out; no network reads them.
+
+\paragraph{Scoring.} Duplicate deals come from bridge and poker, and value functions can remove more of the
+luck~\citep{burch2018aivat}. Changing populations of players are studied through payoff
+matrices~\citep{lanctot2017psro,balduzzi2018reevaluating}. Stopping that depends on results and data missing for a reason
+are old topics in statistics~\citep{wald1944cumulative,rubin1976missing,robins2000ipcw}; \cref{sec:quitting} applies
+them to volunteers who may quit.
+
+% ---------------------------------------------------------------------------
+\section{Two linked games}\label{sec:problem}
+
+We call a draft and the matches among its eight seats a \emph{pod}, and whoever plays a deck its \emph{pilot}. Let
+$v(D,\pi;D',\pi')$ be the chance that deck $D$, piloted by $\pi$, wins a best-of-three match against deck $D'$,
+piloted by $\pi'$. The first game chooses decks. It pays seat $i$, which drafted $D_i$,
+\begin{equation}\label{eq:draftreward}
+  u_i = \tfrac17 \textstyle\sum_{j\neq i} v(D_i,\pi_i;D_j,\pi_j),
+\end{equation}
+its expected share of matches against the other seats. The second game is the match itself, which a pilot plays seeing
+its own cards and what has been revealed. Two things follow.
+
+\textbf{The payoffs of the first game are made by the second.} $u_i$ contains $\pi$, so training the pilot changes what
+the drafter should want. How fast depends on how far decks change in value: if a new pilot moves no $v$ by more than
+$\varepsilon$, a drafter within $\delta$ of the best is still within $\delta+2\varepsilon$ of it (\cref{app:proofs}).
+\Cref{sec:levels} measures such a change.
+
+\textbf{The cards are an input, and they are replaced.} A new set changes every value but not the structure: how to
+read a card, or how to weigh its value against the pool. We therefore build the networks on the text of the cards, and
+keep the values of the current set outside the networks, as inputs that can be measured again without retraining.
+\Cref{sec:unseen} tests this division by replacing only the values.
+
+% ---------------------------------------------------------------------------
+\section{The agent}\label{sec:system}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw=black!55,rounded corners=2pt,fill=white,align=center,inner sep=3pt,minimum height=0.95cm},
+  arr/.style={-{Stealth[length=4.5pt]},line width=0.8pt},
+  fb/.style={-{Stealth[length=4.5pt]},line width=0.9pt,dashed,ours},
+  lab/.style={font=\scriptsize,align=center,inner sep=1.5pt}]
+  % first game
+  \fill[gray!11,rounded corners=3pt] (0,4.55) rectangle (8.2,6.35);
+  \node[anchor=north west,font=\footnotesize\bfseries] at (0.05,6.33) {First game: choosing a deck};
+  \node[anchor=north east,font=\scriptsize] at (8.15,6.31) {once per event};
+  \node[box,minimum width=2.9cm] (draft) at (1.75,5.15) {\textbf{Draft}\\[-1pt]{\scriptsize network picks one card}};
+  \node[box,minimum width=2.9cm] (build) at (6.45,5.15) {\textbf{Build}\\[-1pt]{\scriptsize search over spells, lands}};
+  \draw[arr] (draft) -- node[lab,above]{45 cards} (build);
+  % second game
+  \fill[gray!11,rounded corners=3pt] (0,1.35) rectangle (8.2,3.15);
+  \node[anchor=north west,font=\footnotesize\bfseries] at (0.05,3.13) {Second game: playing it};
+  \node[anchor=north east,font=\scriptsize] at (8.15,3.11) {up to seven matches};
+  \node[box,minimum width=2.9cm] (pilot) at (1.75,1.95) {\textbf{Pilot}\\[-1pt]{\scriptsize network scores actions}};
+  \node[box,minimum width=2.9cm] (combat) at (6.45,1.95) {\textbf{Combat search}\\[-1pt]{\scriptsize judge scores boards}};
+  \draw[arr,{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}] (pilot) -- node[lab,above]{turn by turn} (combat);
+  % between the games
+  \draw[arr] (6.45,4.67) -- node[lab,right]{deck} (6.45,3.18);
+  \draw[fb] (1.75,3.18) -- node[lab,right,text=black]{match results: reward for the\\drafter, values for the cards} (1.75,4.67);
+  % engine
+  \node[draw=black!55,fill=gray!25,rounded corners=2pt,minimum width=8.2cm,minimum height=0.55cm,inner sep=1pt] (forge) at (4.1,-0.05)
+    {\textbf{Forge}: full rules, exact copies of a game, replays from a seed};
+  \draw[fb] (1.75,0.23) -- node[lab,right,text=black]{replays with one\\decision changed} (1.75,1.47);
+  \draw[fb] (6.45,0.23) -- node[lab,left,text=black]{results of\\self-play games} (6.45,1.47);
+\end{tikzpicture}
+\caption{The agent. Solid arrows: playing an event. Dashed arrows: what trains each part. Every game, in training and in
+evaluation, is played by Forge; nothing reimplements the rules.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Cards read as rules}\label{sec:cards}
+A card enters the networks as what it says. Forge describes each card by a script, and we parse the script into counts
+of its verbs, triggers, keywords and amounts, next to its cost, colors, card types and, for creatures, size: 2{,}010 numbers in
+all, so the networks can read a card they have never seen. The state is a set of zones of cards (hand, battlefields, graveyards and
+so on), with typed links between cards, such as attached to, targets or blocks, and 103 numbers for life, mana and the
+like. Every legal action is a candidate described in the same terms. A network, the \emph{pilot}, scores the candidates,
+and the agent takes the best (\cref{app:arch}). No network reads a hidden card. The opponent's hand enters as its size and
+their library as the mean of an estimate over our own drafters' decks, given what has been revealed.
+
+\subsection{Combat: searched where the state is known}\label{sec:combat}
+An attack or a block is a joint choice over every creature on both sides, and its consequences arrive within the turn,
+where an exact engine can work them out. So combat is searched. From the current state the solver plays
+\begin{equation}\label{eq:combat}
+  a^\star = \arg\max_{a \in \mathcal{A}} \; \min_{b \in \mathcal{B}(a)} \; V_J\big(\mathrm{board}(a, b)\big),
+\end{equation}
+where $\mathcal A$ holds the possible attacks, $\mathcal B(a)$ the block plans against $a$, and $V_J$, the \emph{judge},
+is a network of the pilot's shape with its own weights, fitted to the results of 200{,}000 self-play games. (Its first
+version learned from games of Forge's AI; refitting it on the positions that our pilot reaches was the largest single gain in
+training that we measured.) Results of combat that simple rules cannot predict are played out by Forge on an exact copy of the game. The tricks that the opponent
+might hold enter as weighted possibilities, drawn from the estimate of their deck and limited to what their untapped lands
+can pay for. One-step searches of the same kind choose targets and may replace the pilot's pick before combat.
+\Cref{app:combat} gives the details and the few hand-written rules that remain.
+
+\subsection{Hidden cards: searched in training}\label{sec:replays}
+The pilot is trained by self-play. In the run documented in \cref{app:rollouts}, each generation plays 1{,}200 games in
+which both seats follow the pilot's best action, and replays each of them five times from the same seed. In a replay every card lies where it lay, every other
+decision is the pilot's own, and one decision is changed. If seat $p$ took $a_i$ on turn $T_i$ where the base game $b$ took
+$g_i$, the label of the replay $r$ is
+\begin{equation}\label{eq:label}
+  A_i = V_J(r, p, T_i + H) - V_J(b, p, T_i + H), \quad H=6,
+\end{equation}
+the judge's view of each game six turns later, or the game's result if it has ended.
+
+The alternatives are thus tried against the cards as dealt, the opponent's hand and both libraries included. One might
+fear that such labels teach the pilot to act on cards it cannot see, which is what comes of searching a guessed hand as if it
+were visible. They do not.
+
+\begin{proposition}\label{prop:replay}
+Let both seats follow a fixed deterministic policy $\pi$, let the seed $\omega$ settle every shuffle and random event, and let $I$ be
+all that the deciding player has seen when it decides. Suppose that whether a decision is replayed, and with which action
+$a$, depends on $\omega$ only through $I$. Let $Z(\omega)$ and $Z_a(\omega)$ be the results of the base game and of the
+replay. Then
+\begin{equation*}
+  \E\big[Z_a(\omega)-Z(\omega) \,\big|\, I,a\big] = Q^\pi(I,a)-Q^\pi(I,\pi(I)),
+\end{equation*}
+where $Q^\pi(I,a)$ is the expected result, for a player who knows only $I$, of playing $a$ and then following $\pi$. If results are
+$0$ or $1$, the variance of the difference is at most the probability that the change alters the winner.
+\end{proposition}
+
+The reason is the order of two operations. Given $I$, the seed is distributed as the player's own belief about the hidden
+cards, and no later choice in the replay looks at it. The label therefore averages over hidden cards and then compares
+actions. A search that takes each guessed hand as visible first finds the best plan for each hand and then averages, which
+overstates every position in which the right plan depends on what is hidden~\citep{frank1998search}. Suppose that the opponent holds a trick half
+of the time, that attacking wins unless they do, and that waiting wins 60\% of games either way. Waiting is right. Replays of the
+attack score $+0.4$ against waiting on half of the deals and $-0.6$ on the other half, $-0.1$ on average, as they should. The search
+with visible hands attacks against one hand, waits against the other and puts the position at 80\%, by a plan that no player can
+follow.
+
+A search during play can avoid the error as a replay does, by letting the policy itself play on from each
+guess~\citep{sokota2026scalable}. It then needs a model to guess with, which in Magic would have to cover the opponent's whole
+deck. A replay needs none, because the deal itself is the draw.
+
+The second part of the proposition explains why the labels are usable at all. In an even position the results of two separate games differ with variance near $\tfrac12$; the replay
+pays only for the deals in which the change alters the winner.
+\Cref{app:proofs} gives the proof and lists where the implementation departs from it: the judge stands in for the result
+at the horizon, which biases a label by no more than the judge's own errors in the two games, and long games are sampled less densely
+than the proposition asks for.
+
+The pilot learns from a minibatch $B$ of labels by
+\begin{equation}\label{eq:loss}
+\begin{aligned}
+  \mathcal L = {}&{-\frac{1}{|B|}}\sum_{i\in B} \tfrac12\,\tilde A_i \log\frac{\pi_\theta(a_i\mid s_i)}{\pi_\theta(g_i\mid s_i)}\\
+     &+ \eta\,\overline{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}}) + \lambda\,\overline{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{prev}}),
+\end{aligned}
+\end{equation}
+where $\tilde A_i$ is $A_i$, damped when it is negative and the action already unlikely, and the last two terms hold the policy near
+recent copies of itself (\cref{app:rollouts}). The base game is the baseline, so there is no importance ratio and no critic. The scheme is
+rollout-based policy iteration~\citep{bertsekas1997rollout,tesauro1996online,lagoudakis2003rcpi,lazaric2010dpi,anthony2017exit}
+with the same-seed branching of TRPO's vine~\citep{schulman2015trpo} and PEGASUS~\citep{ng2000pegasus}; what we add is the result
+for hidden information, exact replays in a full engine, and the choice of which decision to change. Like any such
+scheme it aims to improve the policy against its previous self and does not promise an equilibrium.
+
+Replays reached a higher level than methods that explore by sampling throughout the game (\cref{app:rlhistory}). When PPO~\citep{schulman2017ppo} leveled off on an
+earlier pilot, replays raised its score further, and more PPO then added nothing. From a random policy, PPO leveled off below the deployed pilot at two step sizes and became unstable
+at a third, although it started with the judge that replays had trained. More games alone were not closing the gap. Its best network loses to that pilot, winning both games of 154 deals and losing both of 310. The credit each decision receives suggests why. Even when a value network's one-step credit compares two actions in the same deal, which PPO never sees, it
+tracks a decision's effect on winning only about as well as one replay does (correlations 0.26 and 0.30), but ten averaged replays would reach 0.68 and even endless credits only 0.35
+(\cref{app:credit}).
+
+\subsection{Drafting and building}\label{sec:draft}
+The drafter is an attention network over the pack, the cards taken so far, the cards passed and the order of the picks. For
+each candidate it also reads how well the card pairs with the pool, how likely it is to make the deck, whether it can be cast on
+time, and how late in the pack it is still there. It starts from imitation of human picks recorded by
+17lands~\citep{seventeenlands}, which on its own drafts far worse than Forge's AI. Then it learns from \cref{eq:draftreward}: each
+generation drafts 120 pods, our pilot plays every pairing of their decks, and each seat is paid its share of wins less the
+average of its pod.
+
+One pick among forty-odd moves this reward very little, so the draft also reads \emph{card values}: how much more often a deck
+wins the games in which it draws the card. They are measured in our own games and tracked by a Kalman filter, because they
+drift as the drafter and the pilot change. Building uses the same values. It chooses two colors, then spells and lands by local
+search, in a simulation of the first ten turns where a card counts only if the lands pay for it in time. For a new set the values
+are measured again and the networks stay as they are. \Cref{app:lineage} gives the full sequence of training runs.
+
+% ---------------------------------------------------------------------------
+\section{Measuring the agent}\label{sec:measure}
+Volunteers come and go, the shuffle hides skill, and the two games are entangled. Each of these problems needs its own remedy.
+
+\subsection{When the losing side may leave}\label{sec:quitting}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\columnwidth,height=4.9cm,xmin=0,xmax=1,ymin=0.37,ymax=0.76,
+  axis x line*=bottom,axis y line*=left,tick align=outside,tick label style={font=\scriptsize},label style={font=\scriptsize},
+  xtick={0,0.2,...,1},ytick={0.4,0.5,0.6,0.7},yticklabels={40\%,50\%,60\%,70\%},
+  ymajorgrids,grid style={gray!20},clip=false,
+  xlabel={Chance that a tester who is behind leaves after a match},
+  ylabel={Score of an equal agent},ylabel style={yshift=-3pt},xlabel style={yshift=2pt}]
+\draw[black!60,densely dotted,line width=0.8pt] (axis cs:0,0.61)--(axis cs:1,0.61);
+\node[font=\scriptsize,anchor=west,align=left,inner sep=2pt,black!75] at (axis cs:1,0.61) {observed};
+\addplot[ours,line width=1.3pt] coordinates{(0,.5)(.1,.5415)(.2,.5763)(.3,.6056)(.4,.6305)(.5,.6519)(.6,.6704)(.7,.6867)(.8,.7012)(.9,.7144)(1,.7266)};
+\addplot[ours,line width=1.3pt,dashed] coordinates{(0,.5)(.1,.5288)(.2,.5533)(.3,.5743)(.4,.5925)(.5,.6083)(.6,.6224)(.7,.6349)(.8,.6463)(.9,.6569)(1,.6667)};
+\addplot[people,line width=1.3pt] coordinates{(0,.5)(1,.5)};
+\addplot[people,line width=1.3pt,dashed] coordinates{(0,.5)(.1,.4834)(.2,.4684)(.3,.4554)(.4,.4443)(.5,.4349)(.6,.4271)(.7,.4204)(.8,.4147)(.9,.4096)(1,.4051)};
+\node[font=\scriptsize,anchor=west,align=left,inner sep=2pt] at (axis cs:1,0.697) {by pod};
+\node[font=\scriptsize,anchor=west,align=left,inner sep=2pt] at (axis cs:1,0.452) {by match};
+\end{axis}
+\end{tikzpicture}
+\caption{Quitting and the score. An agent exactly equal to its testers should score 50\%. Scored by pod, it appears to win;
+scored by match, it is level or appears to lose. Solid: all testers equally strong. Dashed: testers of mixed skill (within-pod
+correlation 0.2). Dotted: our agent's pod score against testers
+below the top rank, 61\%. Exact values for pods of up to seven matches.}
+\label{fig:quitting}
+\end{figure}
+A volunteer's event is a pod: a draft with seven copies of our agent, then up to seven best-of-three matches, one against
+each agent's deck. Volunteers may stop when they like, and those who are losing do. Of the 111 pods that ended after one
+match, the agent had won 88; of the 63 that were played to the end, the testers won 54. What should be counted? Three
+scores are natural: give each pod to the side that won more of its matches, pool all matches, or take only the first match
+of each pod.
+
+\begin{proposition}\label{prop:quitting}
+Let the matches of a tester be independent, each won by the agent with chance $p$, which may differ between testers. Let
+the decision to go on depend only on the tester and the results so far, and let $\tau$ be the number of matches played, at
+most seven.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt,topsep=1pt]
+  \item The agent wins the first match with probability $\E p$, whatever the rule for leaving.
+  \item Its share of all matches tends to $\E p+\mathrm{Cov}(p,\tau)/\E\tau$. This is $p$ if all testers are equally strong,
+  whatever the rule for leaving, and at most $\E p$ if neither losing more matches nor facing a stronger agent makes a tester
+  more likely to stay.
+  \item Its share of pods has no such guarantee. If testers leave only when behind, it is at least what it would be if every
+  pod were played out, and against testers of exactly the agent's strength it can reach $93/128=73\%$.
+\end{enumerate}
+\end{proposition}
+
+The proof (\cref{app:proofs}) rests on Wald's identity~\citep{wald1944cumulative}. A match is a fair sample whenever it is
+played, so leaving cannot bias the average over matches by itself. It only decides who contributes more matches, and those
+are the testers who beat the agent. A pod given to its leader is different: it is a random walk, read at a moment that the losing side
+chooses. \Cref{fig:quitting} shows both effects. The pod score that our agent reached against testers below the top rank,
+61\%, is what an agent exactly equal to them would reach if about three in ten of the testers who are behind left after each match.
+
+We therefore score matches, count each pod as one observation in the intervals, use first matches as a check and give pod
+scores only for comparison. A match that a tester concedes, or leaves by ending the event, is a loss for the tester. A match
+abandoned by going idle is an agent win if the tester was losing it and is otherwise not counted. That last rule and the full win for a
+conceded match lean toward the agent. \Cref{prop:quitting} covers neither; \cref{app:protocol} tries the alternatives.
+
+\subsection{The same deal, twice}\label{sec:paired}
+Between programs, luck can be canceled. A \emph{deal} fixes two decks, their shuffles and who starts. We play each deal twice with
+the pilots exchanged, as in duplicate bridge, and score it $w_1+w_2-1$, where $w_1,w_2\in\{0,\tfrac12,1\}$ are our results. A deal that the
+cards decide scores zero, and the mean over deals is twice our win rate less one. Two versions of the agent are compared by their
+difference on the same deals. Over 1{,}920 deals its standard error is as low as 0.004, where separate deals would give 0.017, so
+the comparison needs up to 18 times fewer games. Decisions were made on one set of deals, and two more were held out.
+
+\subsection{The same decks, pilots exchanged}\label{sec:exchange}
+To tell the two games apart, we play the same matches under all four assignments of pilots to decks. Let $x^{ab}$ be the share of
+matches that decks drafted by our agent win against decks drafted by Forge's AI, when $a$ pilots ours and $b$ pilots
+theirs, with $o$ for our pilot and $f$ for Forge's AI. The full agent scores $x^{of}$. We compare log-odds,
+$\ell^{ab}=\log\big(x^{ab}/(1-x^{ab})\big)$, because shares are compressed near their ends. If a deck part $D$ and a pilot part $P$
+simply add, then
+\begin{equation}\label{eq:split}
+  \ell^{of}=D+P,\quad \ell^{fo}=D-P,\quad \ell^{ff}=\ell^{oo}=D.
+\end{equation}
+The first two arms and the last two thus give separate estimates of $D$, which test the assumption, and a gap between
+$\ell^{oo}$ and $\ell^{ff}$ shows how far the payoffs of the first game depend on who plays the second.
+
+% ---------------------------------------------------------------------------
+\section{Results}\label{sec:results}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{lrrrlrrr}
+\toprule
+& & & \multicolumn{2}{c}{Matches} & \multicolumn{2}{c}{Games} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Rank of the tester & Testers & Pods & won--lost & share (95\% interval) & won--lost & share & Pod score \\
+\midrule
+Mythic   & 28 & 42 & 51--115 & 31\% (19--46) & 144--257 & 36\% & 30\% \\
+Diamond  & 29 & 31 & 35--36  & 49\% (33--66) & 74--88 & 46\% & 58\% \\
+Platinum & 50 & 79 & 139--132 & 51\% (40--62) & 308--321 & 49\% & 56\% \\
+Gold     & 22 & 36 & 69--66  & 51\% (35--67) & 155--158 & 50\% & 64\% \\
+Silver   & 20 & 25 & 42--14  & 75\% (56--88) & 76--36 & 68\% & 82\% \\
+Bronze   & 15 & 23 & 35--40  & 47\% (28--66) & 80--90 & 47\% & 54\% \\
+Not given & 41 & 53 & 86--36 & 70\% (57--81) & 165--108 & 60\% & 78\% \\
+\midrule
+\textbf{Ranked below Mythic} & 136 & 194 & 320--288 & \textbf{53\% (46--60)} & 693--693 & 50\% & 61\% \\
+All      & 205 & 289 & 457--439 & 51\% (45--57) & 1002--1058 & 49\% & 60\% \\
+\bottomrule
+\end{tabular}
+\caption{Our agent against people on the core sets M10--M15, by the rank that testers reported, from the agent's side. A match is
+best of three games. Intervals are Wilson intervals that count each pod as one observation. The pod score, in which a pod
+goes to the side that won more of its matches and a level pod counts half, is inflated by quitting (\cref{prop:quitting}).}
+\label{tab:humans}
+\end{table*}
+
+\subsection{Against people}\label{sec:humantester}
+Between November 27 and December 16, 2026, 205 volunteers began 289 pods on our server, on the six core sets of
+2009--2014 (M10--M15). \Cref{tab:humans} gives the results by the rank that testers reported for the official online game,
+where Mythic is the top; \cref{app:protocol} gives the protocol.
+
+Against testers ranked below Mythic, the agent won 320 of 608 matches, or 53\% (95\% interval 46--60\%, with each
+pod counted as one observation). It is level with them, and behind Mythic testers, against whom it won 51 of 166, or 31\% (19--46\%). First matches agree: 94 of 179 (53\%) and 12 of 41
+(29\%). Counting the 98 abandoned matches in other ways moves the agent's overall share between 49 and 54\%, against
+51\% here. Below Mythic, crediting matches given up early by the odds at that point gives 49\%, and filling in the
+matches never played from testers who stayed at the same score gives 53 to 59\% (\cref{app:protocol}). By pod, the figures
+are 61\% and 30\%, but quitting alone could produce the first. It also lowers our share of matches: early leavers won 42\% of games in their other pods, those who stayed 52\%. Forge's AI, put in the testers' seat, won about 20\% of its matches and 7\% of 384 pods.
+
+Below Mythic, the agent does best in the first game of a match: it won 54, 48 and 43\% of games one to three (34, 40
+and 31\% against Mythic testers). Between games
+testers may exchange cards with the rest of their pool, which our agent does not do.
+
+\subsection{Against programs}\label{sec:programs}
+Forge's AI is a hand-written player that drafts, builds and plays (\cref{app:forge}). It is the stronger of the two engines' AIs:
+with every game run in both engines at once, it beats XMage's AI in 59\% of games (\cref{app:bridge}). We never train
+against it.
+
+With identical decks, our pilot scores $+0.352$ on held-out deals (1{,}920 deals, standard error 0.012), or 68\% of games. Even so, about
+three deals in five are won by the same side of the deal whichever of the two pilots holds it. The full agent, drafting at a table of seven Forge
+drafters, wins 77--87\% of its matches on the six core sets.
+
+\subsection{What each part contributes}\label{sec:components}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& \multicolumn{2}{c}{Score change against} \\
+Change & Forge's AI & full pilot \\
+\midrule
+Forge casts for us & \se{$-$0.174}{014} & \se{$-$0.172}{011} \\
+Forge attacks and blocks & \se{$-$0.111}{013} & \se{$-$0.171}{011} \\
+\midrule
+No one-step searches & \se{$-$0.037}{008} & \se{$-$0.062}{008} \\
+Pilot's value, no judge & --- & \se{$-$0.047}{010} \\
+Largest effect of a rule & $-$0.009 & $-$0.006 \\
+\bottomrule
+\end{tabular}
+\caption{What each part is worth, on 1{,}920 deals per row ($\pm$ standard error). Left: pilot 594 in an earlier version of the program, against Forge's AI.
+Right: deployed pilot 607, the same network, against itself with only one side changed. \Cref{tab:componentsfull,tab:componentsself} have every arm.}
+\label{tab:components}
+\end{table}
+\Cref{tab:components} changes one part at a time. Against the full pilot, the learned half (casting) and the searched half (combat) are worth
+about the same, 0.17 each. Forge's AI understates combat, since it lets combat mistakes go. The one-step searches and the separately trained judge matter too, and the hand-written rules
+hardly do. Even without those searches the pilot casts better than Forge's AI, by about 0.14, although it began as a clone of it.
+
+\subsection{The two games apart}\label{sec:levels}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.84\columnwidth,height=5.3cm,xmin=0.39,xmax=0.9,ymin=0.4,ymax=9.5,
+  ytick={1,2,4,5,6,7,8,9},yticklabels={blank values,17lands values,M15 (2014),M14 (2013),M13 (2012),M12 (2011),M11 (2010),M10 (2009)},
+  axis x line*=bottom,axis y line*=left,y axis line style={draw=none},ytick style={draw=none},tick align=outside,
+  tick label style={font=\scriptsize},label style={font=\scriptsize},xtick={0.4,0.5,...,0.9},xticklabels={40\%,50\%,60\%,70\%,80\%,90\%},
+  xlabel={Matches won against seven Forge drafters},xlabel style={yshift=2pt},xmajorgrids,grid style={gray!20},clip=false]
+\draw[black!45] (axis cs:0.5,0.4)--(axis cs:0.5,9.5);
+\foreach \y/\d/\f in {9/0.562/0.804,8/0.612/0.824,7/0.569/0.772,6/0.685/0.869,5/0.537/0.794,4/0.645/0.872,2/0.539/0.682,1/0.425/0.550}{
+  \edef\temp{\noexpand\draw[gray!60,line width=1.2pt] (axis cs:\d,\y)--(axis cs:\f,\y);
+    \noexpand\filldraw[draw=other,fill=white,line width=1.1pt] ($(axis cs:\d,\y)+(-2.3pt,-2.3pt)$) rectangle ($(axis cs:\d,\y)+(2.3pt,2.3pt)$);
+    \noexpand\fill[ours,draw=white,line width=0.5pt] ($(axis cs:\f,\y)+(0pt,3.8pt)$)--($(axis cs:\f,\y)+(3.8pt,0pt)$)--($(axis cs:\f,\y)+(0pt,-3.8pt)$)--($(axis cs:\f,\y)+(-3.8pt,0pt)$)--cycle;}
+  \temp}
+\node[font=\scriptsize,anchor=south,align=center,inner sep=1pt] at (axis cs:0.562,9.42) {our decks,\\[-1pt]Forge's AI plays};
+\node[font=\scriptsize,anchor=south,align=center,inner sep=1pt] at (axis cs:0.804,9.42) {our decks,\\[-1pt]our pilot plays};
+\node[font=\scriptsize\itshape,anchor=east,inner sep=1pt] at (axis cs:0.385,3) {Edge of Eternities:};
+\end{axis}
+\end{tikzpicture}
+\caption{The draft and the play. Squares: Forge's AI plays every seat, so that only the decks differ. Diamonds: the full agent.
+The gap is what our pilot adds with the same decks. Standard errors are 0.012 to 0.027 (\cref{tab:fullstack}).}
+\label{fig:dumbbell}
+\end{figure}
+With one of our drafters among seven of Forge's and Forge's AI playing every seat, our decks still win 54--69\% of
+matches, and our pilot adds another 18 to 26 points (\cref{fig:dumbbell}). With seven of ours against one of Forge's
+the figures are 51--71\% and 15 to 23 points. In log-odds the decks hold 17--54\% of the agent's edge over twelve cells, six sets with
+our agent as one or as seven of the eight drafters. The median is 35\%, and the two estimates of \cref{eq:split} differ
+by 4 points on average (\cref{app:deckpilot}). About a third of the edge is won before play starts.
+The split is not clean: our drafter's card values come from our pilot's games, so it favors decks that this pilot plays well,
+and an exchange also measures how badly a deck suits its new pilot.
+
+The payoffs of the draft do depend on who plays. The same decks beat Forge's by 14.6 points above even when our pilot plays both sides,
+and by 11.0 when Forge's AI does; the gap is positive in ten of the twelve cells. Decks are worth more in better
+hands.
+
+\subsection{Sets never played in training}\label{sec:unseen}
+Edge of Eternities (2025) and The Brothers' War (2022) were used for no decision and in no training game, though the human
+data that started the mulligan head include Edge of Eternities, and the drafter's may include some from both. With \emph{blank} values the agent tells
+cards apart only by their text. With \emph{17lands} values it reads statistics from games that people recorded: on Edge of Eternities we compute
+them as we do from our own games, and on The Brothers' War we take 17lands' published card table as it is.
+
+The draft needs the values. On Edge of Eternities our decks win 42.5\% of matches with blank values against those of Forge's AI, whose draft list
+follows human win rates; with values they win 53.9\%, and the full agent goes from 55.0 to 68.2\%. On The Brothers' War the
+published table gives 52.0\% and 66.7\%. Training matters too: given the same values, the imitation of human picks that our drafter
+started from wins 45.0 and 29.8\% with its decks on the two sets (\cref{app:deckpilot}).
+
+Play carries over in part. With one of our drafters among seven of Forge's, our pilot adds 1.14 in log-odds on the core sets to what
+Forge's AI makes of the same decks. Here it adds 0.50 to 0.62, about half as much, though this was measured with a later pilot and sets
+also differ in how badly Forge's AI plays them. Values also bring the picks closer to people's (\cref{app:humans}).
+
+% ---------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+\paragraph{What carries over.} None of the three tools is about cards. Replays need a simulator that restarts from a seed; hidden
+demand or a hidden rival would do in place of a hidden hand. A session that is scored when a person leaves is scored at a moment of that
+person's choosing, while a score for each exchange is fair to each person and errs only in how it weighs them. And where one part of a system chooses and another uses the choice, exchanging
+the users tells what each is worth.
+
+\paragraph{Limits of the human tests.} Testers were volunteers who reported their own rank. They met the agent only on six core sets,
+simpler than recent expansions and older than the online game in which the ranks were earned. Our intervals treat pods as independent; resampling by tester, who could play up to eight, gives 47--59\% below Mythic and 23--41\% against it. Our pilot may misplay Mythic players' decks, so we cannot say where they win.
+
+\paragraph{Limits of the benchmark.} Every other number is against a program: our own agent, or Forge's AI, which loses 93\% of pods to it, so a change that
+matters against people can look flat. Forge's AI never bluffs, so bluffs are untested.
+
+\paragraph{Limits of the agent.} No run was repeated with other seeds, though replays also improved pilots in three Constructed runs, after three that had not improved (\cref{app:rlhistory}). Replays are built to improve a policy against its past self, with no guarantee against
+a new opponent, and they level off too: 27 more generations gained 0.022 head to head (\cref{app:lineage}). Combat search looks one turn ahead. A 40-move search against guesses of what is hidden added about 120 Elo points to the best
+Stratego program~\citep{sokota2026scalable}; our estimate of the opponent's deck could supply the guesses.
+The agent keeps its deck between games, its card vectors omit creature types,
+and it drafts a new set well only once card values are measured. It also undervalues patience: compared with a
+professional player's grades, it ranks cards that draw cards 23 percentile points lower and cards that clear the board 17 (\cref{app:patience}). Its drafters leave blue, the color that draws cards, the most open, and 69\% of Mythic testers' decks were blue, against 51\% at lower ranks.
+
+\section{Conclusion}
+Magic has resisted programs: its rules are written on its cards, its players build their own starting positions, and both change
+every few months. An agent that reads the cards, searches the hidden ones only in training and keeps their values apart from its networks now plays level with ranked players, though not yet with the best.
+
+\section*{Software and Data}
+The code and the record of every pod will be released\ifanon\else{} at
+\url{https://github.com/nzselata/Ariadne}\fi. Forge is licensed under version 3 of the GNU GPL, and so is our code; the records are under
+CC BY 4.0. The trained weights are not part of the release. The 17lands data is used under its public-dataset terms.
+
+\ifanon\else
+\section*{Acknowledgments}
+We thank the Forge developers, whose engine plays every game in this paper, and 17lands for publishing its
+draft data. We thank Bjorn Burkle for playtesting the agent and for his candid reports of its play.
+\fi
+
+\section*{AI Disclosure Statement}
+All of the code in this project was written by an AI coding agent, Claude Code (Anthropic); the author wrote none of it. This
+includes the integration with Forge, the networks, the training and evaluation pipelines, the analyses behind every reported number
+and the engine bridge of \cref{app:bridge}. The agent also ran the experiments, drafted most of this paper's text and drew its
+figures. The author directed the work in conversation, setting the research questions, choosing the designs to build and the
+experiments to run, deciding what counted as evidence, recruiting and working with the human testers, and reviewing the results and the
+text. In a late revision the agent also formulated \cref{prop:replay,prop:quitting} and their proofs, and proposed to score the human
+tests by match and to split deck from pilot in log-odds; the propositions were checked by simulation and, for \cref{prop:quitting}, by
+exact enumeration. The author takes full responsibility for the content. We state this plainly because it bears on the result: much of what
+made a full-rules Magic agent hard to build was engineering on a large existing engine, and an AI coding agent made that feasible for
+one person, who did not write code, within months.
+
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the field of Machine Learning. A game-playing agent for a commercial card game
+could be misused to automate play against people on online platforms. The agent here plays only inside an open-source engine, and its
+games against people were played on our own server by volunteers who knew that they were playing an AI and consented to their games being
+studied. We report only the outcomes of games. There are many other potential societal consequences of our work, none of which we feel
+must be specifically highlighted here.
+
+\bibliographystyle{icml2027}
+\bibliography{refs}
+
+% ---------------------------------------------------------------------------
+\newpage
+\appendix
+\onecolumn
+\raggedbottom
+\crefalias{section}{appendix}% recent LaTeX kernels otherwise print "Section A" for appendices
+\crefalias{subsection}{appendix}
+\section{A short primer on Magic and Limited}\label{app:primer}
+
+\paragraph{The game.} Two players start at 20 life; a player loses at 0 life or on drawing from an empty
+library. Each turn a player untaps their permanents, draws a card, may play one land, and may cast spells in
+two main phases around combat. Lands produce \emph{mana} in five colors or colorless; a spell costs an amount
+of mana whose colored symbols must be paid in that color. Using a permanent means \emph{tapping} it: a land
+taps for mana, a creature taps to attack. A tapped creature cannot block, and permanents untap only at the
+start of their controller's turn, so a creature that attacks cannot block the counterattack; that is the
+basic trade-off of attacking.
+
+\paragraph{Combat.} The active player declares attackers, the opponent declares blockers, and creatures deal
+damage equal to their power, destroying a creature when damage reaches its toughness; unblocked attackers
+damage the player. \emph{Instants} can be cast at almost any time, including after blocks, where a combat
+trick changes how a fight resolves. Every card's text can modify these rules. Each player's hand and library
+order are hidden; in Limited the opponent's whole deck is unknown too. A player who dislikes their opening
+seven may \emph{mulligan}: shuffle, draw seven again, and put one card on the bottom per mulligan (the London rule).
+
+\paragraph{Limited.} In a \emph{draft}, eight players in a \emph{pod} each open a pack of 14 or 15 cards, take
+one card and pass the rest, until the pack is empty; then the second and third packs, in alternating
+directions. Each player builds a 40-card deck from their pool of 42--45 cards, usually 17 lands and 23 spells
+in two colors, and plays best-of-three \emph{matches} with it. Between the games of a match a player may
+\emph{sideboard}, exchanging cards of the deck for others in the pool. 17lands is a community site whose users record their
+MTG Arena games; its \emph{GIH win rate}, the win rate of games in which a card was in hand, is the standard measure of card strength.
+
+\paragraph{Ranks.} MTG Arena, the official digital client, ranks Limited play on its own ladder, separate from
+Constructed~\citep{arenaranked}. Players climb by winning ranked games through Bronze, Silver, Gold, Platinum and
+Diamond, each in four tiers, to Mythic, the top rank, where players are ordered among themselves and the top 250 at a
+season's end qualify for Wizards of the Coast's competitive events. A season lasts a month, and ranks reset at its
+start. Our testers reported their own Limited rank.
+
+\paragraph{The example in \cref{sec:intro}.} The two cards are Platinum Angel (M10, M11), ``You can't lose the game and your opponents
+can't win the game,'' and Mind Control (M10--M12), ``You control enchanted creature.'' A player at 0 or less life survives only
+as long as they control the Angel. When the opponent takes it with Mind Control, that player loses at once.
+
+\section{Proofs, and where practice departs from them}\label{app:proofs}
+
+\subsection{Labels from replays (\cref{prop:replay})}
+
+\paragraph{Setting.} The seed $\omega$ fixes both shuffles, who starts and every later random event. A player's information state $I$ at a
+decision is everything that player has seen: their own cards and choices, and all public events. The policy $\pi$ maps information states
+to actions, ties broken by a fixed rule, and both seats follow it, so $\omega$ determines the base game. Let $\Omega_I$ be the set of
+seeds whose base game reaches $I$. The law of $\omega$ given $\Omega_I$ is the player's belief about the hidden cards and about what is
+still to be drawn, given what they have seen and given that the opponent plays $\pi$. Define $Q^\pi(I,a)=\E[Z_a(\omega)\mid\Omega_I]$: the expected
+result of playing $a$ at $I$ and following $\pi$ from then on, for a player who holds that belief.
+
+\paragraph{Proof.} Base game and replay are identical up to $I$. There the base game plays $g=\pi(I)$ and the replay plays $a$, after
+which both seats follow $\pi$ in both games. By assumption the choice to replay this decision, and the choice of $a$, are made by a
+draw that depends on $\omega$ only through $I$. Conditioning on that choice therefore leaves the law of $\omega$ given $\Omega_I$
+unchanged, and
+\[
+  \E\big[Z_a(\omega)-Z(\omega)\mid I,a\big]=\E[Z_a(\omega)\mid\Omega_I]-\E[Z_g(\omega)\mid\Omega_I]=Q^\pi(I,a)-Q^\pi(I,g).
+\]
+If results are $0$ or $1$, the difference $\Delta$ is $-1$, $0$ or $1$, so $\E[\Delta^2\mid I,a]=f$, the probability that the change alters the
+winner, and $\mathrm{Var}(\Delta\mid I,a)=f-\big(Q^\pi(I,a)-Q^\pi(I,g)\big)^2\le f$. Two games from independent seeds would give
+$q_a(1-q_a)+q_g(1-q_g)$ with $q_x=Q^\pi(I,x)$, which is $\tfrac12$ in an even position. \hfill$\square$
+
+The two games need not share every later random event: a changed action can shift which random numbers the engine uses next. The
+argument does not ask them to, but winners that change for this reason count toward $f$ as well.
+
+\paragraph{Against searching guessed hands as if they were visible.} Let $h$ stand for the hidden cards, and let $\sigma$ range over the player's plans for the rest of
+the game, with value $v(\sigma,h)$. Searching each guessed $h$ as if it were visible values the position at
+$\E_h\max_\sigma v(\sigma,h)$. The player can reach only $\max_\sigma\E_h v(\sigma,h)$, which is never larger and is smaller whenever no single plan is best for
+every $h$. In a replay the plan after the change is $\pi$ whatever $h$ is, so the label compares $\E_h v(\sigma_a,h)$ with $\E_h
+v(\sigma_g,h)$, where $\sigma_x$ plays $x$ and then follows $\pi$: two plans that the player can carry out. The same is true of a search
+during play that draws $h$ from a model of the player's belief and lets $\pi$ play on~\citep{sokota2026scalable}. Its values are as good as that
+model, while a replay draws $h$ from the belief itself.
+
+\paragraph{What training on the labels promises.} Against a fixed opponent, a player who forgets nothing faces a Markov decision process over
+their own information states. Moving probability toward actions of positive advantage in each of them therefore cannot lower the expected
+result against that opponent, by the policy improvement theorem. Here the opponent is the pilot before the update. The guarantee ends
+there: it allows cycles and implies no approach to an equilibrium. It is also a statement about exact advantages in every information state. Our
+network learns from a few noisy labels per game and shares its weights across states, so that its play improves is something we measure, not
+something we prove.
+
+\paragraph{Departures in practice.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \emph{The judge stands in for the result} (\cref{eq:label}). If $V_J$ were the true expected result, under the current policy, given the player's
+  information state at the horizon, the tower rule would leave the expected label as it is. In general the bias is at most the mean
+  absolute error of the judge at the horizon of the replay plus that at the horizon of the base game.
+  \item \emph{The decision is drawn from the finished base game}, with the weights of \cref{app:rollouts}. How likely a decision is to be
+  drawn thus depends on how many others the game goes on to hold, and so on more than $I$: decisions in long games are sampled less
+  densely than those in short ones. Weighting each label by the inverse of its probability of being drawn would remove this.
+  \item \emph{Two games that end before the horizon with the same result} are each read at their last decision instead, which
+  replaces an exact zero by the difference of two of the judge's values.
+  \item \emph{Negative labels are damped} for actions that the policy already finds unlikely (\cref{app:rollouts}).
+  \item \emph{The copies of the game used by the combat search hold the real hidden cards.} The opponent never acts in them, and dealing the
+  hidden cards anew in every copy changes the pilot's score by $-0.001\pm0.002$ (\cref{tab:componentsfull}).
+\end{itemize}
+
+\subsection{Scores when testers may leave (\cref{prop:quitting})}
+
+Let $X_k=1$ if the agent wins match $k$ and $0$ otherwise. Let $\theta$ stand for everything that is particular to a tester, with $p=p(\theta)$, and
+extend the results of each tester past the last match by further independent draws, so that $\tau\le7$ is a stopping time.
+
+\paragraph{(a)} Every tester plays the first match, so its expected result is $\E p$.
+
+\paragraph{(b)} Given $\theta$, Wald's identity gives $\E[X_1+\dots+X_\tau\mid\theta]=p(\theta)\,\E[\tau\mid\theta]$. Over many pods the pooled share
+tends to
+\[
+  \frac{\E[p\,\tau]}{\E[\tau]}=\E p+\frac{\mathrm{Cov}(p,\tau)}{\E\tau},
+\]
+which is $p$ if $p$ is the same for all testers. For the inequality, let $s_k(x,\theta)$ be the chance that a tester goes on after $k$ matches with results
+$x\in\{0,1\}^k$. The condition says that $s_k(x,\theta)\ge s_k(x',\theta')$ whenever $x\le x'$ in every match and
+$p(\theta)\le p(\theta')$. Take two such testers and play both with the same independent uniform numbers $U_k$ and $W_k$: the agent
+wins match $k$ if $U_k$ is at most $p$, and the tester goes on after it if $W_k$ is at most $s_k$. As long as both play, the first tester has lost no match that
+the second has not, and so goes on whenever the second does. Hence $\tau\ge\tau'$ and
+$\E[\tau\mid\theta]\ge\E[\tau\mid\theta']$. So $\E[\tau\mid\theta]$ is a function of $p$ that never increases, and its covariance with $p$ is at most
+zero by Chebyshev's association inequality.
+
+\paragraph{(c)} If testers leave only when behind, a pod that ends early is given to the agent and scores $1$, and played out it would score at most
+$1$. A pod that nobody leaves scores the same either way. So the score is never less than that of the same pod played out. For $p=\tfrac12$, let testers leave as
+soon as they are behind. The agent then scores $1$ if it ever leads and $0$ otherwise, because a walk of seven steps that never leads
+ends behind. The agent's lead is a symmetric random walk, which never becomes positive in seven steps with probability
+$\binom73/2^7=35/128$ by the reflection principle, so the pod score is $1-35/128=93/128$, or 73\%. \hfill$\square$
+
+\paragraph{The curves of \cref{fig:quitting}.} They are exact sums over all sequences of results, for testers who leave with a fixed chance after each match that ends with
+them behind and never otherwise. Dashed curves draw $p$ from a Beta$(2,2)$ distribution, whose within-pod correlation is $0.2$. A pod score of 61\% for an equal agent
+corresponds to a chance of leaving of about 0.3 with equal testers and 0.5 with mixed ones.
+
+\subsection{How far a new pilot moves the draft (\cref{sec:problem})}
+Fix the set and the other drafters, and let $U_\pi(\sigma)$ be the expected value of $u_i$ for a drafter $\sigma$ when $\pi$ pilots every deck. If a new pilot
+$\pi'$ changes no $v$ by more than $\varepsilon$, then $|U_\pi(\sigma)-U_{\pi'}(\sigma)|\le\varepsilon$ for every $\sigma$, because $U$ averages $v$. If
+$U_\pi(\sigma)\ge\sup U_\pi-\delta$, then
+\[
+  U_{\pi'}(\sigma)\ \ge\ U_\pi(\sigma)-\varepsilon\ \ge\ \sup U_\pi-\delta-\varepsilon\ \ge\ \sup U_{\pi'}-\delta-2\varepsilon.
+\]
+\Cref{sec:levels} measures an average, not the largest, change of $v$ between Forge's AI and our pilot.
+
+\section{Playing: details}\label{app:combat}
+
+\paragraph{Engine and state.} Every game is played by Forge 2.0.14 under the full rules. The actor and the state encoder run in Java, in-process
+with Forge, with the networks on the GPU inside the same process. The state is a set of zones: eight zones of up to 20 card slots each (our
+hand, both battlefields, the stack, both graveyards and exiles; a card past the twentieth has no slot) and two library zones, ours exact
+and the opponent's an estimate. Each slot holds the card vector and 70 features of the card's current state; up to 24 typed edges link cards (attached to, targets,
+blocks); 103 scalars carry life, mana, phase, the decision type and a summary of the race. Every legal action is a candidate, described by its kind,
+cost, source zone, Forge's effect type and the entities it names.
+
+\paragraph{The pilot.} A shared network embeds each card slot, refined by one round of typed message passing and pooled per zone by attention and sum;
+a three-layer trunk reads the pooled zones and scalars, and a pointer head scores every candidate. The pilot plays the highest score. Discards are
+made by a hand solver that keeps the hand the judge rates highest, and mulligans by a head trained on 20.5 million kept 17lands
+hands from 31 sets, Edge of Eternities among them, and refreshed on our own games. Before a spell is cast, a \emph{fizzle veto} resolves it on an exact game copy and rejects it, in favor of the policy's
+next choice, if the board it leaves differs only by what the cast spent: no change of life, poison, zones, control, or a combat-relevant creature's
+stats, state or abilities.
+
+\paragraph{The combat search.} In \cref{eq:combat}, attackers are grouped into structural classes, so an attack option is a count per class; for each option the
+defender's responses are generated per attacker and combined into block plans. When defending, the solver plays the block plan whose board the judge
+values highest. Most outcomes are predicted by an overlay on the live game that applies deaths, damage and life changes using Forge's own combat
+predictors. Outcomes the overlay cannot model (a creature that strengthens others dying, a trigger the engine must run, a prevention shield, a replaced life loss) are
+resolved by Forge itself on an exact game copy. Each outcome is then valued after a small trick game in which our side may use pumps and instants from
+hand. Responses beyond a budget are ordered by a material heuristic that decides only which are searched, never which option is played, and
+pruning cuts only where exact against known values or within a measured bound.
+
+\paragraph{Hand-written rules.} A few rules act on facts of the \emph{race}, the count of turns each side needs to kill the other if both keep attacking,
+never on value. Block plans that throw a creature away for nothing are pruned unless they change those counts (a stricter \emph{race rule} for our own blocks has since been removed); the \emph{crack-back check} vetoes an attack that leaves the opponent lethal on board next turn, one turn beyond what the search sees.
+\Cref{tab:componentsfull} prices each rule. One rule acts on attacks alone, and rarely: an attack at a planeswalker replaces a pick that attacks nothing when every
+response kills the planeswalker with no creature of ours lost.
+
+\paragraph{The same search elsewhere.} At the end of our first main phase, each pre-combat spell or ability is laid on the board as a child of one root and the
+attack searched under it; a response to removal, a block-changing play after the opponent attacks, a lethal line and a target choice are each chosen by the judge's
+value of the boards they lead to. A creature with bloodthirst (it enters stronger if the opponent was dealt damage this turn) is valued in the attack by
+the difference its counters make when cast after combat.
+
+\paragraph{Why combat is searched.} A declaration is a joint choice over every creature on both sides, whose consequences arrive within the turn, where an exact engine
+can evaluate them; a single policy decision is the wrong unit. Training the judge on pairs of the solver's best and runner-up declarations, replayed from
+the same seed, played worse in every configuration we tried (on an earlier pilot, 1{,}080 paired deals per arm: $-0.014$ to $-0.026$ against the frozen
+judge, $z$ from $-2.5$ to $-2.8$), so the judge is refitted on outcomes instead.
+
+\paragraph{Reading hidden tricks.} The search also considers the tricks the opponent may hold, without seeing their hand. Its candidates are the
+instants and pumps of their estimated deck that their open mana can pay for now and that can touch this fight; cards with the same effect on the fight are
+merged, and each is weighted by the chance that their hand holds a copy, a uniform-draw chance recalibrated against hands our own pilot really held. Each
+candidate is a type of opponent searched inside the same combat game tree: when we attack, every option is valued as its expectation over the types; when they
+attack, our blocks are chosen against the types, and the search's prunes step aside for any creature a hidden trick could save or kill. Nothing is read from
+the opponent's past play in the game. Against Forge's AI, which holds tricks but never bluffs, switching the reads off made no detectable difference; like the
+rules above, their worth is not visible against this opponent.
+
+\paragraph{Honest information.} The networks never read a hidden card. The opponent's hand enters only as its size, and their library as the mean of an estimate: a
+likelihood-weighted mixture over decks our own pods built in other generations of the draft loop, conditioned on what has been revealed. The evaluation
+decks are not among them, so the estimate cannot settle on the opponent's actual list. A card we draw inside a lookahead copy is encoded as the
+probability-weighted mean of the cards it could have been, not as the one the copy drew. The engine's copies themselves hold the real cards, but the
+opponent never acts in them; re-dealing their hidden cards from the estimate in every copy makes no detectable difference (\cref{tab:componentsfull}).
+
+\section{Drafting and building: details}\label{app:draftdetails}
+
+\paragraph{Drafter.} Four inputs beside the card vector enter each candidate, and the drafter learns from outcomes how much each matters: its pair value with
+the pool (\emph{synergy}); its chance of making the deck, from its play rate when its colors are the deck's and how deep each color pair of the pool
+already is (\emph{play}); how much more or less of its value it would cast in time in the pool's projected curve (\emph{curve}); and, for the
+candidate and every card the seat has seen pass, how much later in the pack it was still there than our drafters usually let it go (\emph{timing}),
+which the drafter may read as a signal about the table or as evidence about the card. In training, each generation drafts 120 pods, 20 in each of six sets, with
+sampled picks; every pod plays a round robin with our pilot, and seat $i$'s reward is its win share centered within the pod,
+$R_i=\mathrm{share}_i-\tfrac18\sum_j\mathrm{share}_j$.
+
+\paragraph{Card values.} Each card has two values, both measured on our own drafts and games: its \emph{wwd}, the win rate when drawn relative to its deck, and its
+\emph{GIH}, 17lands' games-in-hand win rate. The wwd is tracked by a Kalman filter over generations, and its residual from a feature-based prediction
+is a column of the card vector, published at a bounded rate because a moved input moves every pick. Beside it the card vector carries the card's GIH, its
+average pick (ATA) and its average last-seen pick (ALSA), following 17lands' definitions~\citep{seventeenlands}. A pair table adds what two cards are worth together: per
+pair, the bonus for drawing both within the same deck beyond each alone, the shuffle being the randomization, pooled through the cards' script labels by a
+ridge regression scaled by its leave-one-card-out slope, so that it predicts the pairs of a card it has not seen.
+
+A card's measurement in generation $g$ is its mean result over the games where it was drawn, relative to its deck's leave-one-out result, with noise
+$\sigma^2/k_c$ for $k_c$ draws, $\sigma^2$ the per-game outcome variance; between generations the estimate drifts with a nine-generation half-life. A second
+filter tracks its residual from a ridge regression of win rate on card features. The residual is published at a bounded rate: an estimate within
+one standard deviation of the published value is left as is, otherwise the published value steps a quarter of the way toward it, shrunk until the
+drafter's picks on the generation's packs move by at most 1.2 percentage points.
+
+\paragraph{Builder.} The builder does not train; it reads the card values. A pool's two colors are chosen by each card's wwd plus a fitted multiple of its GIH;
+inside them cards are ranked by wwd, then swapped one for one by wwd plus their pair value with the rest of the deck. Last, a joint
+spell-and-land search makes the best single swap of a land or a spell, scored by a simulation of the first ten turns without an opponent in which each card is worth its value per
+cast whenever it is cast in time, so curve enters only as castability; it stops when no swap's gain over the same sampled games clears its noise.
+
+\section{Networks and training settings}\label{app:arch}
+
+\paragraph{The card vector.} It is 2{,}010 wide: 1{,}960 columns of Forge's card script parsed into counts of
+verbs, triggers, keywords, directives, flags, variables and numeric amounts (normalized per row); 49
+structured columns (mana value, colored cost symbols, mana produced, card types but not subtypes,
+power, toughness, alternate cost, back face), scaled to carry weight comparable to the script block; and the
+per-card residual, divided by a fixed scale.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{3.0cm}p{9.6cm}}
+\toprule
+Component & Shape \\
+\midrule
+Card slot input & 2{,}010 card vector + 70 state features = 2{,}080 \\
+Card embedding & shared MLP $2080\to512\to512$ (GELU) \\
+Message passing & one round over $\le24$ typed edges (7 relations), zero-initialized residual \\
+Zone pooling & per zone: attention pool and scaled sum pool; library slots weighted by expected copies \\
+Trunk & $(8+2)\times 512\times 2 + 103 = 10{,}343 \to 1024 \to 1024 \to 1024$ (GELU) \\
+Candidate scorer & $[1024 \mid 2080 \mid 2080 \mid 2 \mid 603] = 5789 \to 512 \to 1$, masked softmax over legal candidates \\
+Value head & $1024\to512\to1$, tanh \\
+Judge & same architecture, separate weights \\
+Mulligan head & set network over the hand with deck context (0.32\,M parameters); keeps or mulligans by
+  backward induction over the London rule against sampled fresh hands \\
+Drafter & attention pooling, $d=256$, over deck, pack and format, with conditioning on pick position,
+  pool colors, cards seen and passed, and the pick sequence (a two-layer transformer); pointer head over the
+  pack; 5.5\,M parameters \\
+Builders (fallback) & the same structure over the pool; spells net and mana net, 3.7\,M parameters each \\
+\bottomrule
+\end{tabular}
+\caption{Networks (pilot 594's network, 21.7\,M parameters stored, large matrices in bfloat16; and the final
+draft stack).}
+\label{tab:arch}
+\end{table}
+
+\paragraph{Replays.}\phantomsection\label{app:rollouts} A decision is eligible to be changed when the policy gives a plausible alternative (top
+three, probability at least 0.02); the alternative is drawn uniformly among the plausible ones. The decision to change is drawn from the
+base game's eligible decisions, never a mulligan, discard, trigger confirmation or a search's choice (combat; targets, which the judge picks by
+one-step lookahead). Decisions in a decided position ($|V_J|>0.8$, or past 80\% of the game) are drawn at weight 0.4, and decisions whether to pay an optional
+cost (``counter it unless its controller pays 3'') are always eligible and drawn at weight 20. In \cref{eq:label}, $V_J(x,p,t)$ is the judge's value at seat $p$'s
+first decision on or after turn $t$ in game $x$. A game that ends before the horizon contributes its result in place of the value. When both games
+end before it with the same result, each is read instead at its last decision, since equal results would make every such label zero. A replay stops at
+the horizon. We chose six turns by comparing labels read two, four and six turns after 340 decisions whose replay changed the winner: the sign of the label agreed with the change in 62, 70 and 75\% of them.
+A replay must repeat its base game exactly up to the changed decision; in the corpus of \cref{app:credit} 6\% did not, and such replays are dropped. The negative part of the label is damped for alternatives the policy already finds unlikely,
+\begin{equation}
+  \tilde A_i = A_i\,\big[\mathbf{1}_{A_i\ge 0} + \mathbf{1}_{A_i<0}\min\big(1, \mathrm{sg}[\pi_\theta(a_i\mid s_i)]/\phi\big)\big],
+\end{equation}
+with $\phi = 0.02$ and $\mathrm{sg}$ the stop-gradient. In the loss (\cref{eq:loss}), the first divergence is taken over the minibatch $B$ and the second over a set $B'$,
+where $\overline{\mathrm{KL}}(\cdot)_X$ is the mean divergence over the states in $X$, $\pi_{\mathrm{ref}}$ is an anchor refreshed every five generations and
+$\pi_{\mathrm{prev}}$ is the previous generation's policy. R-NaD also uses an anchor that is refreshed at intervals~\citep{perolat2022stratego}, and a pull
+toward an anchor together with one toward the last policy is the form of magnetic mirror descent~\citep{sokota2023unified}. Here the last term guards the states at which no replay deviated, which the shared trunk would otherwise move
+freely. $B' = B'_{\mathrm{s}} \cup B'_{\mathrm{t}}$, where $B'_{\mathrm{s}}$ is a sample of base-game states without a deviation and
+$B'_{\mathrm{t}}$ holds every base-game confirmation of an optional trigger, a decision the replays never change and that is nearly always yes. A sampled self-play game holds about a dozen exploratory choices among its hundred or
+so decisions, and one exploratory blunder can lose a game, so its result is mostly the noise of those choices, while a replay that changes one decision and plays every
+other greedily charges the whole difference to it.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l p{8.6cm}@{}}
+\toprule
+Setting & Value \\
+\midrule
+Deals per generation & 1{,}200, each a base game and $K=5$ replays stopped at the horizon (7{,}200 games) \\
+Eligible deviation & policy top 3, probability $\ge 0.02$ \\
+Forced deviation & optional-cost payments, any top-3 alternative, weight 20 \\
+Label horizon $H$ & 6 game turns \\
+Damping floor $\phi$ & 0.02 \\
+Anchor KL $\eta$, refresh & 0.2, every 5 generations \\
+Keep KL $\lambda$ & 1.0, to the previous generation, on 30{,}000 sampled base-game states and every optional-trigger confirmation \\
+Optimizer & Adam, rate $10^{-4}$, batch 256, 2 epochs, gradient clip 3.0 \\
+\bottomrule
+\end{tabular}
+\caption{Replay training for the run that produced pilot 594 (initialized from pilot 46).}
+\label{tab:rolloutcfg}
+\end{table}
+
+\section{How the deployed agent was trained}\label{app:lineage}
+
+\paragraph{The judge.} It is fitted by mean squared error to the game outcome from the acting seat's view, on a separate corpus of about 200{,}000 greedy games
+played by the pilot of the time, on deals disjoint from training, split by deal, starting from the previous judge. It is never fitted on the replay corpus,
+whose replays are near-duplicates of their base games. It is refitted whole, trunk and head, and frozen while the policy trains. The first judge was fitted on games of
+Forge's AI against itself, the only games available before the pilot could play; refitting it on the pilot's own games, whose positions are the ones the
+pilot actually reaches, was the largest single step of training we measured.
+
+\paragraph{The drafter and builders.} They were first trained to imitate 17lands human picks and decks from other sets and applied zero-shot to the 2009--2014 core
+sets (M10--M15); on its own that warm start drafted far below Forge's bots. The draft stack was then trained for 75 generations with the regularized policy
+gradient of R-NaD~\citep{perolat2022stratego} alongside earlier pilots, building with the learned networks.
+
+\paragraph{The pilots.} Pilots are numbered in the order they were trained. Pilot 594 was trained from pilot 46 by 27 generations of replays on decks that a co-trained draft
+stack drafted each generation, with the card vector widened and the per-card values re-estimated; one state feature (whether a bloodthirst card's condition is met) was
+added afterward with zero weights. The drafter evaluated with it continued the 75-generation stack for 24 generations against the frozen pilot, updated by
+PPO~\citep{schulman2017ppo} on the outcome reward.
+
+\paragraph{Where the later gains came from.} Pilots 594 and 607 descend from pilot 46 by replays alone, with no PPO between them. On the deals of set 101, pilot 46 scored $+0.197$ to $+0.226$ against Forge's AI in
+November's builds and scores $+0.307$ in the current one, against $+0.352$ for pilot 607 (standard errors about 0.012). So 0.08 to 0.11 of the gain came from the program around the network (judge, searches and
+engine) and about 0.045 from the network. Head to head, with the same judge and search on both sides, 607 beats 46 by 0.022 (1{,}920 deals, standard error 0.009). Pilot 46 beats the best PPO network of
+\cref{sec:pposcratch} by 0.052 (0.011) and 607 beats it by 0.084 (0.011), so the three matches agree on one scale within their errors.
+
+\paragraph{The deployed agent.} The human testers met pilot 607 on the core sets, which is pilot 594's network with a few card inputs added at zero weight, so it computes the same function; Edge of Eternities was played by pilot 623, trained from 607 by further replays on Foundations drafts (pilots 608 to 623). The drafter and builders come from generation 74
+of a later loop on Foundations (2024), which added the inputs and the builder of \cref{app:draftdetails}. They are not retrained for the core sets: there they read
+each set's own card statistics, measured from our own games on that set. Each loop runs a set number of generations; there is no convergence rule.
+
+\section{Forge's AI}\label{app:forge}
+
+\paragraph{Spells.} Whenever it may act, the AI gathers every spell and ability it could use and sorts them
+into a fixed order: cost-free spells first, then by mana value plus a priority adjustment (creatures $+1$,
+board wipes $+4$, adjustments in individual card scripts), with creatures ordered by a hand-tuned additive
+creature score. It casts the first candidate that passes a chain of vetoes: conditions in the card's script,
+timing, the verdict of the module for the spell's effect type (Forge has 151, each deciding whether its effect
+is worth using now and choosing targets), acceptance of non-mana costs, self-harm, target legality, and
+payability after mana reserved for later. Candidates are never compared beyond the initial order.
+
+\paragraph{Combat.} Before attacking, it decides which creatures to keep home by predicting its life after the
+opponent's next attack, then attacks at one of seven aggression levels chosen from the two sides' forces, life
+totals and an attrition estimate. To block, it builds a normal plan (safe blocks, gang blocks, worthwhile
+trades) and, if its predicted life is in danger, a safer plan that trades or chump-blocks first.
+
+\paragraph{Configuration.} Several of its decisions are randomized; our harness seeds its generator per game,
+so every game replays exactly. Our Forge seats run with the AI's built-in parameter defaults rather than the
+``Default'' profile Forge's interface loads; pilot 594 scores the same against both (\cref{tab:componentsfull}).
+Its option to cheat on the shuffle is off. Forge also ships a search AI that looks three moves ahead on a copy
+of the game showing both players' hidden cards; in 360 games against the rule-based AI on preconstructed
+decks it won 7.5\%; its linear position score values a creature at about two and a half points of
+damage, so nearly every attack scores as a loss. We do not play against it.
+
+\paragraph{Drafting.} Each pick takes the card with the best score from its position in the set's pick list,
+a penalty for cards outside its colors once two are fixed, and a small synergy bonus. Its deck is built in
+its two colors to a fixed mana curve with 17 or 18 lands.
+
+\section{Drafting compared with human players}\label{app:humans}
+Agreement with human picks is not strength, but it shows what a drafter has learned. Each drafter was shown
+the human's pack and pool for 121{,}252 Foundations picks (forced last picks included) from 3{,}000 17lands drafts. A pick's leverage falls
+with its position in the pack, $w\in[0,1]$, as $\ell(w) = (1-w)^{0.52}$ (the shrinking spread of card strength
+in a pack), and late picks rarely reach a deck (84\% of human first picks reach a deck, 15\% of thirteenth).
+
+\paragraph{Values and picks.} An earlier drafter, which had learned from its own games only on the core sets, was shown the same Foundations picks. With blank values it agrees with
+strong players on 35.2\% of their first nine picks of each pack; given 17lands values, on 44.3\%, more than the imitation of human picks that it started from (41.5\%).
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Drafter & P1 & P2--3 & P4--6 & P7--9 & P10--13 & Lev.-weighted & Strong, P1--9 \\
+\midrule
+Ours, 17lands values & 0.393 & \textbf{0.395} & \textbf{0.424} & 0.449 & 0.596 & 0.446 & \textbf{0.443} \\
+Imitation warm start & 0.365 & 0.363 & 0.406 & \textbf{0.479} & \textbf{0.675} & \textbf{0.452} & 0.415 \\
+Ours, blank values   & 0.271 & 0.304 & 0.354 & 0.412 & 0.609 & 0.387 & 0.352 \\
+DraftsimBot          & \textbf{0.410} & 0.382 & 0.393 & 0.424 & 0.602 & 0.432 & 0.435 \\
+\bottomrule
+\end{tabular}
+\caption{Top-1 agreement with human Foundations picks by pick within the pack (packs 1--3 pooled), weighted by leverage
+$\ell(w)$, and on the first nine picks of strong players (17lands win rate $\ge$60\%; 14{,}922 picks). All
+drafters are scored on the same picks; with standard errors clustered by draft, ours with 17lands values minus
+the warm start is $+2.8\pm0.6$, $+3.2\pm0.4$, $+1.9\pm0.4$, $-3.0\pm0.4$ and $-7.9\pm0.3$ points by position,
+and $+2.7\pm0.5$ on strong players' first nine picks; minus DraftsimBot, $-1.7\pm0.5$, $+1.2\pm0.4$,
+$+3.1\pm0.3$, $+2.5\pm0.3$, $-0.5\pm0.2$ and $+0.8\pm0.4$. DraftsimBot is our reimplementation of the heuristic
+drafter of~\citet{ward2020draftsim}, fed the same 17lands values. Over all picks, including each pack's forced last pick, the agreements are 0.497, 0.516, 0.454 and 0.485.}
+\label{tab:eras}
+\end{table}
+
+This drafter learned from its own games on 2009--2014 sets only, so it is not the deployed one, which later learned on Foundations itself
+(\cref{app:lineage}).
+Those sets were built for a slower game than the sets 17lands covers, and card values
+do not survive that gap: with blank values, its first picks agree with humans far less than its warm start's
+(\cref{tab:eras}). Given modern card values, it agrees with humans more than the imitation model it began from
+on picks 1--6, where a pick matters most, and on strong players' first nine picks; the imitation start leads
+from pick 7, where the pick rarely reaches a deck, and by a little when every pick is weighted by its
+leverage. Against DraftsimBot, which ranks by the same values with a fixed color bonus, it trails on the
+first pick, where the pool is empty, and leads from pick 2 to 9, where the right pick depends on the pool.
+On this one set, the card values self-play learned did not carry across a decade of card design, but how to
+turn card values and the pool into a pick did, and it works with values that came from humans rather than
+from self-play.
+
+\paragraph{Patience.}\phantomsection\label{app:patience} Compared with a professional player's pre-release grades for M11--M14, the cards our agent's own games rank
+lowest relative to that player's grades are card draw (18 cards, ranked 23 percentile points lower, standard error 5) and board wipes (16 cards, 17 points,
+standard error 6), while the other 682 agree within a point. Both pay off later than they cost: card draw trades tempo for cards, and a board wipe
+waits for the board to fill. The agent's drafters undervalue the same cards, and blue is the color they leave most open: of the seven agents at a table, 2.0 on average
+play blue, against 2.5 to 3.5 for each other color. Testers took what was left: 159 of their 289 decks were blue (one of the deck's two main colors), and 15\% were white, the agents' favorite. Blue decks were most common among
+Mythic testers, 29 of 42 (69\%), against 51\% for testers who gave a lower rank (difference 18 points, 95\% interval 2 to 32, resampling testers). Testers of every rank leaned toward the open colors: about
+half an agent fewer played a tester's colors than played an average color, and Mythic testers did not lean further (0.41 agents, against 0.48 below Mythic). Learning when to wait is future work.
+
+\section{The full agent against Forge's AI, and deck against pilot}\label{app:deckpilot}
+A full evaluation drafts 64 eight-player pods per set and plays best-of-three matches. \emph{One of ours} places one agent among seven
+Forge drafters. \emph{Seven of ours} places one Forge drafter among seven agents, and is the testers' pod of \cref{sec:humantester} with
+Forge's AI in the tester's seat. The same pods, decks, match schedule and seeds are then played under all four assignments of pilots, so each
+match is seen four times. With $o$ for our pilot, $f$ for Forge's AI and $x^{ab}$ for our decks' share of matches when $a$ pilots our deck and
+$b$ Forge's, the arms are the full agent $x^{of}$, Forge's AI on both sides $x^{ff}$, exchanged pilots $x^{fo}$ and our pilot on both sides
+$x^{oo}$.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Our decks' share of matches} & \multicolumn{2}{c}{Deck's part (\%)} & \multicolumn{2}{c}{Interaction} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Set & Full agent & Forge both & Exchanged & Ours both & $\ell^{of},\ell^{fo}$ & $\ell^{ff},\ell^{oo}$ & in shares & log-odds \\
+\midrule
+\multicolumn{9}{l}{\emph{One of ours among seven Forge drafters}} \\
+M10 & \se{0.804}{017} & \se{0.562}{027} & \se{0.359}{023} & \se{0.592}{023} & 29 & 22 & \se{$+$0.01}{02} & $+$0.21 \\
+M11 & \se{0.824}{017} & \se{0.612}{026} & \se{0.373}{022} & \se{0.640}{021} & 33 & 33 & \se{$-$0.06}{02} & $-$0.01 \\
+M12 & \se{0.772}{018} & \se{0.569}{026} & \se{0.382}{023} & \se{0.619}{023} & 30 & 31 & \se{$-$0.04}{03} & $-$0.02 \\
+M13 & \se{0.869}{012} & \se{0.685}{020} & \se{0.446}{022} & \se{0.684}{018} & 44 & 41 & \se{$-$0.06}{02} & $+$0.13 \\
+M14 & \se{0.794}{018} & \se{0.537}{024} & \se{0.332}{023} & \se{0.599}{022} & 24 & 20 & \se{$-$0.01}{03} & $+$0.10 \\
+M15 & \se{0.872}{014} & \se{0.645}{021} & \se{0.431}{019} & \se{0.699}{018} & 43 & 38 & \se{$-$0.04}{02} & $+$0.20 \\
+\midrule
+\multicolumn{9}{l}{\emph{Seven of ours and one Forge drafter}} \\
+M10 & \se{0.835}{015} & \se{0.669}{021} & \se{0.402}{022} & \se{0.659}{020} & 38 & 42 & \se{$-$0.09}{03} & $-$0.14 \\
+M11 & \se{0.838}{018} & \se{0.635}{024} & \se{0.466}{022} & \se{0.679}{020} & 46 & 40 & \se{$-$0.01}{03} & $+$0.20 \\
+M12 & \se{0.732}{021} & \se{0.530}{021} & \se{0.339}{019} & \se{0.571}{020} & 17 & 20 & \se{$-$0.03}{02} & $-$0.07 \\
+M13 & \se{0.806}{017} & \se{0.648}{020} & \se{0.511}{024} & \se{0.675}{024} & 52 & 47 & \se{$-$0.01}{02} & $+$0.13 \\
+M14 & \se{0.742}{018} & \se{0.511}{021} & \se{0.348}{020} & \se{0.580}{022} & 20 & 17 & \se{0.00}{03} & $+$0.06 \\
+M15 & \se{0.863}{013} & \se{0.711}{021} & \se{0.512}{021} & \se{0.749}{021} & 51 & 54 & \se{$-$0.09}{02} & $-$0.11 \\
+\midrule
+\multicolumn{9}{l}{\emph{Edge of Eternities, never played in training: one of ours, then seven of ours}} \\
+Blank values & \se{0.550}{026} & \se{0.425}{025} & & & & & & \\
+17lands values & \se{0.682}{025} & \se{0.539}{024} & & & & & & \\
+Blank values & \se{0.638}{022} & \se{0.565}{029} & & & & & & \\
+17lands values & \se{0.655}{025} & \se{0.525}{024} & & & & & & \\
+\midrule
+\multicolumn{9}{l}{\emph{The Brothers' War, never played in training, published values: one of ours, then seven of ours}} \\
+Our drafter & \se{0.667}{026} & \se{0.520}{028} & & & & & & \\
+Our drafter & \se{0.736}{016} & \se{0.590}{018} & & & & & & \\
+\midrule
+\multicolumn{9}{l}{\emph{The imitation drafter in place of ours, 17lands values: one of its decks, then seven}} \\
+Edge of Eternities & \se{0.582}{030} & \se{0.450}{024} & & & & & & \\
+Edge of Eternities & \se{0.613}{018} & \se{0.413}{018} & & & & & & \\
+The Brothers' War & \se{0.590}{027} & \se{0.298}{025} & & & & & & \\
+The Brothers' War & \se{0.702}{017} & \se{0.559}{018} & & & & & & \\
+\bottomrule
+\end{tabular}
+\caption{Matches of the deployed agent against Forge's AI, 896 per cell on the core sets, standard errors clustered by pod. Deck's part: the share of the full
+agent's edge, in log-odds, that belongs to its decks, estimated from the first and third arms and from the second and fourth
+(\cref{eq:split}). On The Brothers' War the agent read 17lands' published card table, with no values for pairs of cards. Interaction: $x^{of}-x^{ff}-x^{oo}+x^{fo}$ and the same expression in log-odds; it is zero when deck and pilot simply add.}
+\label{tab:fullstack}
+\end{table}
+
+\paragraph{Results.} One agent among seven Forge drafters wins 0.77--0.87 of its matches on the six core sets, and seven agents win 0.73--0.86 against one Forge
+drafter. On the two later sets the pilot adds 0.31 to 0.66 in log-odds with seven of our drafters, against 0.94 on the core sets. With Forge's AI piloting every seat, our decks win 0.54--0.69 of matches against Forge's when one of ours drafts, and our pilot adds a further 0.18--0.26.
+Some cards Forge's AI plays poorly, and sets that hold more of them widen our pilot's edge, so per-set shares are not a scale of difficulty. Our pilot wins even with the weaker decks:
+with pilots exchanged, our decks, played by Forge's AI, win at most 0.51 of their matches against Forge's decks played by ours, and below 0.47 in ten of
+twelve cells.
+
+\paragraph{Why log-odds.} In shares, the interaction is negative in eleven of the twelve cells and averages $-0.034$, because a share near its ceiling leaves
+less room for both edges at once. In log-odds it is negative in five of twelve and averages $+0.06$, with a standard error of 0.06 if the arms are treated as
+independent. Deck and pilot therefore add on the log-odds scale to within our precision, and the two estimates of the deck's part agree: 17--52\% and
+17--54\%, both with a median of 35\%, 4 points apart on average. Taken from shares, as the mean of $x^{ff}-\tfrac12$ and $x^{oo}-\tfrac12$ over
+$x^{of}-\tfrac12$, the deck's part is 19--64\% with a median of 43\%, which is higher because the full agent's share is compressed.
+
+\paragraph{Decks are worth more in better hands.} Our decks' edge is larger with our pilot on both sides than with Forge's AI on both in ten of the twelve cells (sign
+test, $p=0.04$), by 0.036 of matches on average (standard error 0.009 if the arms are independent).
+
+\paragraph{The new set.} With \emph{blank} values every per-card statistic is the same for every card (wwd, GIH and the residual zero, ATA and ALSA at the middle of the
+pack, every pair worth zero), so the networks tell cards apart only by their features. With \emph{17lands} values the same statistics are computed from
+563{,}418 17lands Premier Draft games of the set in place of our own: wwd and GIH by our own estimators, ATA and ALSA as 17lands reports them, and pair values by our
+pair fit with each human deck's games in place of ours. 17lands records whether a card was seen but not when, so a pair seen late marks a long game; the
+pair fit therefore holds the cards seen and the colors and curve drawn, with their effects fitted once over all games.
+
+Forge's bots draft this set from a pick list that rank-correlates 0.987 with 17lands win rates, so a single agent drafts against seven bots that hold human card
+values. Given the same values, our decks beat theirs with play held equal (0.539) and the full agent wins 0.682. With blank values our seat is out-drafted: its decks win 0.425 and our
+pilot lifts the full agent to 0.550. When seven of our drafters share the table the values matter little (0.655 with them, 0.638 without), and the
+one Forge seat's card values buy it little against them. The deployed drafter also depends on the values more than an earlier drafter did, which built decks here without them that won 0.50 with
+play held equal; the deployed pilot's larger edge hides that in the full agent's share.
+
+\section{Every arm of the ablation}\label{app:components}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{9.2cm}rrr}
+\toprule
+Arm (deals 101) & Paired difference & Standard error & Deals changed \\
+\midrule
+\multicolumn{4}{l}{\emph{A half of the pilot handed to Forge's AI}} \\
+Forge's AI makes our casting decisions; the solver keeps combat & $-0.174$ & 0.014 & 713 \\
+Forge's AI declares our attacks and blocks & $-0.111$ & 0.013 & 555 \\
+\multicolumn{4}{l}{\emph{Search}} \\
+The one-step searches at our priority off; the policy's pick stands & $-0.037$ & 0.008 & 217 \\
+No judge: the pilot's own value head ranks combat, and the one-step searches, which need a judge, are off & $-0.081$ & 0.012 & \\
+\multicolumn{4}{l}{\emph{Hand-written rules, one off at a time}} \\
+Crack-back check & $-0.009$ & 0.004 & 56 \\
+Fizzle veto & $-0.009$ & 0.004 & 56 \\
+Throw-away block plans pruned & $+0.000$ & 0.004 & 66 \\
+Race rule: a throw must change the race (since removed) & $+0.008$ & 0.003 & 47 \\
+\multicolumn{4}{l}{\emph{Information and opponent}} \\
+Hidden cards re-dealt in every lookahead copy & $-0.001$ & 0.002 & \\
+Forge with its shipped Default profile & $-0.007$ & 0.011 & \\
+\bottomrule
+\end{tabular}
+\caption{Paired against pilot 594 ($+0.295$, measured with an earlier harness, before its card representation was widened) on the same 1{,}920 deals of set 101, arm minus
+base; deals changed: deals whose pair score differs from the base's. Each arm changes only what its row names. With every switch off, the builds that run the arms
+reproduce the base on 198 and 199 of 200 deals.}
+\label{tab:componentsfull}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{9.2cm}rrr}
+\toprule
+Arm (one side of a match between two copies of pilot 607) & Score & Standard error & Won both / lost both \\
+\midrule
+Forge's AI makes our casting decisions; the solver keeps combat & $-0.172$ & 0.011 & 103 / 432 \\
+Forge's AI declares our attacks and blocks & $-0.171$ & 0.011 & 85 / 406 \\
+The one-step searches at our priority off; the policy's pick stands & $-0.062$ & 0.008 & 52 / 165 \\
+The pilot's own value head in place of the judge, in combat and in the one-step searches & $-0.047$ & 0.010 & 137 / 225 \\
+Crack-back check off & $-0.006$ & 0.002 & 4 / 16 \\
+Fizzle veto off & $+0.001$ & 0.004 & 36 / 34 \\
+Throw-away block plans not pruned & $+0.002$ & 0.003 & 21 / 16 \\
+\bottomrule
+\end{tabular}
+\caption{The same parts judged by a stronger opponent: the full deployed pilot plays itself on 1{,}920 deals of core-set decks, with one part changed on one side. In the judge's row, 150 of about
+3.9 million valuations were made for the wrong side.}
+\label{tab:componentsself}
+\end{table}
+Against the stronger opponent (\cref{tab:componentsself}) our combat is worth more than against Forge's AI, 0.171 rather than 0.111, and our casting the same. The crack-back check was worth 0.020 to pilot 46 against Forge's AI
+in October (standard error 0.006), with an earlier judge, and is worth 0.006 now, as one would expect if the judge has learned to price the counterattack itself. We did not test the reading of hidden tricks this way.
+
+In \cref{tab:componentsfull}, replacing our casting costs 0.174 and turning off the one-step searches costs 0.037; the difference, about 0.14, is what the bare policy adds over Forge's casting. The parts are
+trained around one another, so each row measures a part's worth inside this system, not on its own. We do not report the policy declaring combat itself: replays never deviate at the solver's
+declarations, so its combat outputs are untrained.
+
+No hand-written rule moves the pilot by more than 0.01 against either opponent. They exist because the plays they forbid, such as throwing a creature away for nothing, look absurd to a person, and
+pruning such blocks also saves search.
+
+The pilot deployed to human testers on the core sets is 607. On identical decks it scores $+0.352$ on held-out set 101 (1{,}920 deals, standard error about 0.012), about 68\% of
+games; pilot 594 scored within about one standard error of the development set on both held-out sets. From the score and its standard error, about 60\% of the deals score exactly
+zero (58--62\% given the rounding of the standard error): the same side of the deal wins both games.
+
+\section{Self-play training methods that did not work}\label{app:rlhistory}
+\paragraph{R-NaD.} One generation of R-NaD~\citep{perolat2022stratego} from a strong pilot lowered its score against
+Forge's AI in every variant we tried, and consistently: two halves of the data flipped the same decisions 78\% of the
+time, and most of the update was a push from the method's gate that did not depend on the reward.
+
+\paragraph{Sampled policy gradient.} From a random network, with the combat search on, it fell from $-0.007$ to
+$-0.476$ in five generations by learning to pass: decisions per game fell from 54.5 to 29.7, because a sampled action
+in Magic is often a mistake and the outcome gradient learns that acting is risky.
+
+\paragraph{PPO from a trained pilot.} PPO~\citep{schulman2017ppo} improved the pilot once, in a run that coincided
+with an expansion of the pilot's inputs, and was flat or worse otherwise; underneath, its changed decisions drifted
+toward plays our checks had to stop, and replays were needed to bring it back and past its best.
+
+\paragraph{PPO from scratch.}\phantomsection\label{sec:pposcratch} A randomly initialized policy with the pilot's architecture was
+trained on identical freshly drafted pods, 10{,}000 self-play games a generation, and scored against Forge's AI every
+two generations, paired with the deployed pilot on the same 1{,}080 deals. Every arm kept the deployed judge for
+combat and target search, and PPO's critic started from it, so the policy had to learn only the decisions left to
+it, chiefly what to cast and when; ``from scratch'' means the policy only, since the judge came from replay
+training. PPO at learning rate $3\times10^{-5}$ rose from $-0.177$ against the deployed pilot at generation 1 to
+$-0.052$ at generation 7, then fell back and held near $-0.09$ for three evaluations. At $3\times10^{-4}$ it trailed at every generation, reached
+$-0.109$ by generation 11, then became numerically unstable: its weights grew several times larger than the $3\times10^{-5}$ net's, the
+actor's and trainer's probabilities for the same decision drifted apart, and its on-policy check stopped it at
+generation 12. At $3\times10^{-6}$ it was slowest and leveled off near $-0.17$ (best $-0.149$, generation 9). Playing the deployed pilot directly, with the same judge
+and search on both sides, the best of these networks ($3\times10^{-5}$, generation 7) scored $-0.084$ on 1{,}920 deals (standard error 0.011).
+
+This comparison is not like for like, in either direction. The deployed pilot began as a clone of Forge's play and trained on far more games. PPO began with a trained judge, used both as
+its critic and in working combat and target searches, which replays had to build up to. That start was not weak: after one generation at the smallest step size, the nearly random policy
+already scored $+0.067$ against Forge's AI (1{,}080 deals, standard error about 0.02). An early clone of Forge's play, tested in September on M10 decks with the combat search and judge of that
+time, scored $-0.146$ (1{,}079 deals, standard error 0.017). Replays from the same random start were
+slower per generation than PPO, $-0.223$ at generation 7, at a quarter of PPO's wall time per generation, so these runs do not compare the two methods at equal
+cost. But more games alone were not closing the gap: even with the judge that replay training produced, PPO leveled off below the deployed pilot at the two smaller step sizes and became unstable at the largest.
+
+\paragraph{The Forge clone.} The pilot was initialized by cloning Forge's play. The clone matched Forge's rate of
+casting non-creature spells on Forge's own states (35.0\% against 35.7\%) but cast them 5.3\% of the time in its own
+games; replays, which train on the policy's own games, fixed this.
+
+\paragraph{Credit for one decision.}\phantomsection\label{app:credit} We compared two ways to credit a decision on 14{,}724 decisions from 599 Foundations games of pilot 623. Each was
+replayed in three deals: the real one and two in which the cards hidden from the player were dealt again. In every deal we took the replay label (the judge's value six turns later, the alternative
+minus the pilot's choice) and the one-step credit for the same change (the judge's value at that player's next decision, again the alternative minus the choice). Luck is independent between
+deals, so products across deals estimate the quantities without it. To measure against winning itself, we did the same for 2{,}595 other decisions from 596 games, played to the end in three deals each. The correlations with a decision's true effect on the result are, with 95\% intervals from resampling games:
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+& One & Average of ten & Luck removed \\
+\midrule
+Replay label (six turns) & 0.30 (0.19--0.56) & 0.68 (0.46--1) & 0.93 (0.67--1) \\
+One-step credit & 0.26 (0.13--0.62) & 0.33 (0.17--0.80) & 0.35 (0.17--0.84) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The true effect's own size is hard to measure, which widens every interval, but it is common to both rows, so their ratio is known better. A single replay and a single credit cannot be told apart (ratio 1.2, 0.6--2.4). Averaged over ten deals, replays
+track the result 2.0 times as well (1.1--4.1), and with luck removed 2.7 times (1.5--5.3): the rest of the credit's error is not luck but the value network misjudging the position. The larger sample agrees. Against the mean replay label, which replays
+approach by construction, one credit correlates 0.25 (0.20--0.30) and its average over infinitely many deals only 0.33 (0.26--0.39). One replay label correlates 0.38 (0.35--0.41) with that mean, so about 85\% of its variance is luck.
+
+The same games show what the cutoff costs. A unit of six-turn label is worth 0.98 units of result (0.65--1.36), so we find no bias from the cutoff at this precision, and one replay played to the end correlates only 0.20 (0.07--0.28) with the
+effect on winning, though the judge's error may be larger for kinds of decision that this sample is too small to separate. PPO also mixes in credit from later steps, which leans less on the value network but
+adds the luck of everything played in between.
+
+\paragraph{Replays in other runs.} We never repeated a run with only the seed changed. The same training did raise the paired score against Forge's AI in three
+earlier runs on Constructed decks, each scored on 1{,}080 deals: from $+0.215$ to $+0.351$ over 50 generations on Fate Reforged, from $-0.013$ to $+0.090$ over 15 on the 2013 Standard format, and from $+0.129$ to $+0.243$ over 50 on four formats at once. A second run on the 2013 format also rose, but we leave its score out because some costs went unpaid in that build. Three runs on Fate Reforged before these stayed flat or fell; the first of the three
+added a floor that keeps training from driving the probability of an untried action to zero, and the others kept it.
+
+\paragraph{Earlier runs.} \Cref{tab:rlhistory} lists the runs behind these paragraphs except PPO from scratch. They
+were made on earlier versions of the system, partly in another format, so their scores are comparable within a row's
+run and not with the rest of the paper. Each is paired against Forge's AI on 1{,}080 deals. The R-NaD tests were single evaluations recorded in our notes; the
+other rows are read from the runs' journals.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{6.9cm}}
+\toprule
+Date, format & Method & Paired score against Forge's AI \\
+\midrule
+October 10, FRF Constructed & R-NaD, one generation, six variants & every variant below its start ($+0.190$): $+0.034$ to $+0.179$ \\
+October 19, FRF Constructed & sampled policy gradient from a random network, combat search on & $-0.007$, then $-0.476$ at generation 5 and $-0.418$ at 10; decisions per game 54.5 to 29.7 \\
+November 12, core sets & PPO from a trained pilot, inputs expanded for the run & $+0.238$; generations 2--6: $+0.241$, $+0.246$, $+0.272$, $+0.261$, $+0.262$ \\
+November 12, core sets & replays from PPO's best generation & $+0.268$, rising to $+0.295$ at generation 8 \\
+November 12, core sets & PPO again from that pilot & $+0.286$; $+0.295$, $+0.293$, $+0.284$, then stopped \\
+\bottomrule
+\end{tabular}
+\caption{Self-play training methods tried before and beside replays, on earlier builds (2026).
+Scores are each run's own evaluations, paired against Forge's AI on 1{,}080 deals. FRF: Fate Reforged.}
+\label{tab:rlhistory}
+\end{table}
+
+\section{The human tests: protocol and counting}\label{app:protocol}
+
+\paragraph{Protocol.} Volunteer testers played the full agent on our server. A pod is one tester's event: an eight-seat booster draft against seven agent
+drafters, then up to seven best-of-three matches, one against each agent's deck. Testers sideboarded between games; the agents do not. Testers knew that they were
+playing an AI and consented to their games being studied. We count every pod begun from November 27, 2026, when testers other than a single private beta tester began
+playing, through December 16, 2026, 21:25 ET: 289 pods by 205 testers, no tester more than eight. All but four ran on the deployed stack; later builds changed only the
+tester's page. Pods still in play at the snapshot are left out. Before that the beta tester played 15 pods against eight builds revised daily from that tester's reports; the agent
+won 5 and lost 7, and 3 were left level. The record of every pod will be released with the code.
+
+\paragraph{What counts.} A game or match that the tester conceded, or left in progress by ending the event, is an agent win. A match that the tester abandoned by going idle is
+an agent win when the tester was losing it at the time (the agent a game up in it, or the tester behind on life and on the board from turn five of the
+deciding game), and is otherwise not counted. A pod with no counted match is not counted. For the pod score, a pod goes to the side that won more of its matches, on its record
+when the tester finished or stopped, and a pod left level counts half to each side.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Rank & Pods, won--level--lost & Pod score (95\% interval) & First matches, won of counted \\
+\midrule
+Mythic & 11--3--28 & 30 (18--45) & 12 of 41 \\
+Diamond & 17--2--12 & 58 & \\
+Platinum & 42--4--33 & 56 & \\
+Gold & 22--2--12 & 64 & \\
+Silver & 19--3--3 & 82 & \\
+Bronze & 12--1--10 & 54 & \\
+Not given & 40--3--10 & 78 & \\
+\midrule
+Ranked below Mythic & 112--12--70 & 61 (54--67) & 94 of 179 \\
+All & 163--18--108 & 60 & \\
+\bottomrule
+\end{tabular}
+\caption{The same pods as \cref{tab:humans}, scored by pod and by first match, from the agent's side. Counting level pods as agent wins or as tester wins gives 64 or 58\% below Mythic and
+33 or 26\% against Mythic.}
+\label{tab:podscores}
+\end{table}
+
+\paragraph{Testers left when losing.} Of the 111 pods that ended after one match, 88 were agent wins, and testers won 54 of the 63 pods played to the seventh
+match. The first match, when it is finished, is free of that selection: the agent won 94 of 179 below Mythic (53\%, 95\% interval 45--60\%) and
+12 of 41 against Mythic (29\%, 18--45\%). These counts cover 179 of the 194 pods below Mythic and 41 of the 42 against it. In the other 15 pods below Mythic and the other one against it, the tester went idle in the first match while losing it. Counted as agent wins, as
+\cref{tab:humans} counts them, they make the shares 56\% (109 of 194) and 31\% (13 of 42).
+
+\paragraph{Games within a match.} Below Mythic, the agent's share of games falls after the first game of a match, the one testers play before they can sideboard: 54, 48 and 43\% in
+games 1--3. Against Mythic it is 34, 40 and 31\%.
+
+\paragraph{Abandoned matches.} Testers ended pods in three ways: by finishing all seven matches, by ending the event, and by going idle in the middle of a match. A match ended by
+conceding or by ending the event is always an agent win (a concession is a loss). An idle match is ambiguous. Of 98 idle matches, 35 qualify as agent wins under the rule above (32 with the
+agent a game up, 3 in a deciding game); the rest were left at the keep or mulligan (14), in a level or early game (29), or with the tester ahead in
+the match (20). \Cref{tab:cutsmatches} counts all matches in four ways and \cref{tab:cuts} counts pods in four ways. By match, the agent stays within about 4 points of
+even with the average tester under every rule.
+
+\paragraph{Matches given up.} \Cref{prop:quitting} takes every match as finished, but testers conceded 112 matches, 51 of them during the first game, and 35 more were
+idle matches counted as agent wins. A full win for each leans toward the agent. We therefore also credit each with the agent's chance of winning the match from the
+score in games when it was given up, counting a game conceded in progress as lost and taking the games left as even: a match conceded in its first game is then worth $3/4$. The agent's share falls from
+53 to 49\% below Mythic, from 31 to 29\% against Mythic, and from 51 to 47\% over all testers.
+
+\paragraph{Matches never played.} Below Mythic, testers left after 12\% of matches when ahead in the pod, 20\% when level and 46\% when
+behind. A tester exactly as strong as the agent who left at these rates would give it 59\% of pods if every match given up was already lost, and 71\%
+if matches were given up at random, so our 61\% of pods does not show a lead. Leaving was not only bad luck, however. Testers who stayed after falling one match behind
+won 27\% of their next matches, against 53\% from level and 60\% from one ahead, where a tester of equal strength would win half from
+any score. We therefore also play every pod out to seven matches, letting testers win the missing ones as often as those of their group who stayed from
+the same lead. The agent's share of matches is then 59\% below Mythic (95\% interval 51--66\%, resampling testers) and 31\% against Mythic (23--41\%), or 53\% (47--59\%) and
+29\% (22--39\%) with matches given up credited by the odds as above. Those who left early do seem to have been weaker. Among the 39 testers with
+enough games in more than one pod, those who left a pod within two matches won 42\% of the games in their other pods, and those who played five or more won 52\% (difference 10 points, 95\% interval 1 to 20, resampling testers;
+below Mythic 8 points, $-2$ to 23). These figures are then too low for the agent. We chose this analysis after seeing the results, and keep the plain match share as our headline.
+
+\begin{table}[H]
+\begin{minipage}[t]{0.445\linewidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Idle match counted & Won--lost & Share \\
+\midrule
+never & 422--439 & 49.0 \\
+for the side that was ahead & 457--459 & 49.9 \\
+for the agent if it was ahead (paper) & 457--439 & 51.0 \\
+always for the agent & 520--439 & 54.2 \\
+\bottomrule
+\end{tabular}
+\caption{All 205 testers: the agent's share of matches, in percent, under four ways of counting a match that the tester abandoned by going idle.}
+\label{tab:cutsmatches}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.525\linewidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Idle match is an agent win & Pods & Below Mythic & Mythic \\
+\midrule
+never & 266 & 57 (50--64) & 27 (16--42) \\
+when the tester was losing (paper) & 289 & 61 (54--67) & 30 (18--45) \\
+also when behind in any game & 294 & 62 (56--69) & 33 (21--48) \\
+always & 306 & 65 (58--71) & 40 (27--55) \\
+\bottomrule
+\end{tabular}
+\caption{The agent's pod score in percent (95\% Wilson interval) under four ways of counting such a match. Level pods count half throughout.}
+\label{tab:cuts}
+\end{minipage}
+\end{table}
+
+\paragraph{Forge's AI in the tester's seat.} In pods of the same kind, 64 per set, the agent wins 80.3\% of matches, the mean over the six core sets of the lower half of
+\cref{tab:fullstack}, and 93\% of 384 pods. Forge's AI never leaves, so its pod score is not affected by quitting.
+
+\section{Earlier agents for Magic}\label{app:relatedmagic}
+\paragraph{Reduced games.} Monte Carlo search~\citep{ward2009mcts} and ensemble determinization~\citep{cowling2012ensemble} were studied on a Magic of
+lands and vanilla creatures only, which leaves little but attacking and blocking; there a hand-built expert player
+won 42\% of games against strong local players. \citet{alvin2021flairs} replaced Forge's mulligan and casting
+choices with per-deck strategy graphs and reached parity with Forge's AI. \citet{mtgbenchmark2026} train PPO in a simplified Magic-like Gymnasium game (56 cards, five fixed decks,
+a turn cap), where it reaches parity with per-archetype heuristic scripts.
+
+\paragraph{A policy alone.} Maiorino's PPO player~\citep{maiorino_xmagerl} reports about even results against XMage's AI,
+which Forge's AI beats on identical decks, and its successor mtg-kernel~\citep{mtgkernel} trains self-play policies on
+a new rules engine for a fixed pool of Pauper decks, some keywords' rules still unimplemented.
+
+\paragraph{Search.} MageZero~\citep{magezero}
+searches with the opponent's hidden cards visible and, with its evenly matched deck, averages below XMage's minimax
+bots. DraftZero~\citep{draftzero} searches at every decision over a sampled world of the hidden cards, guided by a
+network that imitates strong 17lands players' Foundations games; on Spellbench~\citep{spellbench}, an open benchmark
+for Magic bots, it rates just below XMage's AI, and adding tree search to an mtg-kernel policy rates no higher than the
+policy alone.
+
+\paragraph{Imitation, self-play and search together.} The strongest, MagicLP~\citep{magiclp}, starts as a clone of a heuristic search
+bot in its own simulator, whose rules model its authors describe as incomplete, trains by PPO against that bot and its
+own snapshots after PPO from scratch stalled, and can search at decision time over sampled worlds. In Forge, deciding priority plays, attacks, blocks
+and mulligans while Forge's AI makes every other choice, it wins about two thirds of games against Forge's AI on one
+2026 set. As far as we know, ours is the only learned agent shown to beat an engine's AI without playing a heuristic opponent in training.
+None of the agents above is evaluated against people in the full game.
+
+\section{Forge's AI against XMage's AI}\label{app:bridge}
+XMage~\citep{xmage} is the other open-source Magic engine with a rules-complete AI; its default computer player,
+\texttt{ComputerPlayer7} (``Mad'' in XMage's interface), searches a few actions ahead over a hand-written
+evaluation. We use it at skill level 6. To compare it with
+Forge's AI on identical games we play every game in both engines at once. Each engine hosts one of the two AIs and a
+puppet of the other: Forge runs Forge's AI and a puppet of XMage's AI, XMage runs XMage's AI and a puppet of Forge's
+AI. A coordinator relays every decision an AI makes in its own engine to its puppet in the other: land plays and
+spells with the exact permanents tapped to pay, targets, attacks, blocks, damage assignment, trigger order and
+choices made while something resolves. Both engines draw from the coordinator's seeded shuffles and random choices,
+so both play the same deal. At every priority the coordinator compares the two positions (battlefield, hands,
+graveyards, exile, libraries in order, and the stack); a game in which they ever differ is dropped, and a deal is
+scored only when both of its games stayed identical throughout. Forge's AI runs at its hard-coded defaults, as
+everywhere in this paper.
+
+The deals are 300 calibration deals, 50 per core set from M10 to M15, each played twice with the AIs swapped. Of the
+600 games, 579 stayed identical in both engines; 280 deals have both games and are scored, as in
+\cref{sec:paired}. Forge's AI scores $+0.186$ (standard error 0.031), about 59\% of games. Over the development of the coordinator the
+share of identical games rose from 66\% to 96.5\% and the number of scored deals from 155 to 280, and the score
+stayed between $+0.16$ and $+0.20$, so the dropped games do not appear to bias it. Most remaining divergences are
+places where the two engines apply the rules differently: XMage resolves a creature's ``becomes the target''
+trigger after the ability that targeted it, gives a returned Necrotic Plague to the wrong player, and digs up
+creatures with a Mass Polymorph that exiled none. The rest are choices the two engines ask in incompatible forms, and random choices made inside a
+card's own code.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth,height=4.6cm,xmin=89,xmax=120,ymin=0.5,ymax=4.5,
+  ytick={1,2,3,4},yticklabels={XMage's AI,Maiorino's PPO,Forge's AI,Our pilot},
+  xlabel={Skill per game (random play is 0, Forge's AI is 100)},tick label style={font=\small},label style={font=\small},
+  axis x line*=bottom,axis y line*=left,tick align=outside,xtick={90,95,100,105,110,115,120},
+  xmajorgrids,grid style={gray!20},y axis line style={draw=none},ytick style={draw=none},clip=false]
+\addplot[other,line width=1.4pt] coordinates{(89.9,1)(94.9,1)};
+\addplot[only marks,mark=square*,mark size=2.2pt,other] coordinates{(100.0,3)};
+\node[font=\small,anchor=west] at (axis cs:100.7,3) {100};
+\addplot[ours,line width=1.4pt] coordinates{(113.7,4)(115.9,4)};
+\addplot[only marks,mark=diamond*,mark size=3.4pt,ours] coordinates{(114.8,4)};
+\node[font=\small,anchor=east] at (axis cs:113.3,4) {114.8};
+\addplot[only marks,mark=square,mark size=2.2pt,other,thick] coordinates{(92.4,2)};
+\node[font=\small,anchor=west] at (axis cs:93.3,2) {about XMage's AI (self-reported)};
+\addplot[only marks,mark=square*,mark size=2.2pt,other] coordinates{(92.4,1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Play alone, on identical decks, on the scale of \cref{fig:ladder}; in plain Elo the two gaps are $+65$ and $+193$. Forge's AI
+against XMage's AI is measured on 300 paired deals played in lockstep. Our pilot is placed
+through Forge's AI ($+14.8$, from the held-out paired deals of \cref{sec:programs}). Forge's AI is 100 by definition, and each bar is the 95\% interval of the result that places its point. Maiorino's PPO player~\citep{maiorino_xmagerl} reports about even
+results against XMage's AI on Pauper decks, unpaired; it is drawn hollow, without an interval. \Cref{fig:ladder} places the full agent, drafting included, on the same scale.}
+\label{fig:pilotladder}
+\end{figure}
+
+\section{One scale for engines and people}\label{app:scale}
+\paragraph{Units.} \Cref{fig:ladder,fig:pilotladder} put players that never met on one scale of skill per game. It converts game win rates to Elo with a slope fitted to 17lands
+human results: the spread of players' true win rates (players with at least 100 games, sampling noise removed) is set to 200 points, which gives 922 points per unit of
+log-odds of winning a game; plain Elo uses about 174. Dividing by 45.8 puts random play at 0 and Forge's AI at 100. A unit of log-odds is then 20.13 points, and a lead of ten points
+wins about 62\% of games. The fit describes human results that mix drafting, building and play. In \cref{fig:pilotladder} the gaps are play alone on identical decks, so it
+says how large a gap in game win rate is in Magic, not that a pilot has a given overall skill.
+
+\paragraph{Programs.} Programs are linked by their results against one another: XMage's AI against random play (99\% of games, rounded down from the 99.2\% we measured on 300 deals; random play wins too rarely
+to place it more precisely, and it ranks nothing above it), Forge's AI against XMage's AI (\cref{app:bridge}, 59.3\% of games), and our full agent against Forge's AI (80.3\% of
+best-of-three matches in the testers' pod format, 71.5\% of games if games are independent).
+
+\paragraph{People.} People are placed by their matches against our agent, in the way that our agent is placed against Forge's AI. A share $m$ of matches is converted to the share $g$ of
+games for which a best-of-three match of independent games is won with chance $m=g^2(3-2g)$, and the group is placed at $118.5-20.13\log\big(g/(1-g)\big)$, where 118.5 is our agent's
+own place. Forge's AI is 100 by definition and has no interval. Each bar is the 95\% interval of that point's own link: XMage's AI against Forge's AI, our agent against Forge's AI, and each group of testers against our agent. For
+people it is the Wilson interval for $m$ that counts each pod as one observation. That is wide: it is wider than an interval that allows for correlated matches
+unless the correlation within a pod exceeds 0.33 to 0.56, depending on the group, and those limits are for the least favorable case, in which every pod
+has one match or seven, while the correlation that reproduces the pod scores of Forge's AI from its share
+of matches is 0.084. Placing people by their share of games instead moves the ranked groups by less than two points and the group without a rank by three. Under the conditions of
+\cref{prop:quitting}, quitting can only lower the agent's share of matches, and so can only place people too high. We fold the ranks below Mythic into two groups because separately their 23 to 79 pods do
+not order them.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& Pods & Our share of matches & Place & 95\% interval \\
+\midrule
+Mythic & 42 & 0.307 & 129.4 & 120.8--137.8 \\
+Our agent & & & 118.5 & 117.4--119.6 \\
+Diamond, Platinum & 110 & 0.509 & 118.1 & 113.1--123.1 \\
+Gold, Silver, Bronze & 84 & 0.549 & 115.9 & 110.2--121.6 \\
+Rank not given & 53 & 0.705 & 106.9 & 99.4--114.7 \\
+Forge's AI & 384 & 0.803 & 100.0 & by definition \\
+XMage's AI & & & 92.4 & 89.9--94.9 \\
+Random play & & & 0.0 & \\
+\bottomrule
+\end{tabular}
+\caption{The points of \cref{fig:ladder}.}
+\label{tab:ladder}
+\end{table}
+
+\section{Compute}\label{app:compute}
+Everything ran on one workstation: an NVIDIA GeForce RTX 4070 (12\,GB), an Intel Core i7-13700K and 48\,GB of
+memory, with games in one JVM on 12 threads and the networks on the GPU inside it. The human tests were served from a cloud virtual machine with four ARM cores, 24\,GB of memory and no GPU,
+where the agent's networks run on the CPU. The lineage behind pilot
+46 is 122 replay generations, about 1.24 million games played to the end (replays stopped at the horizon not
+counted) and 55 hours of training, plus 216{,}000 games of value collection for the first refitted judge.
+The draft loop's first 75 generations took 82 hours. Pilot 594's 27 generations ran inside 25 generations
+of the draft loop that co-trained the draft stack, 13.5 hours in all; the drafter's further 24 generations, with
+the pilot frozen, took 15 hours; collecting the current judge's 201{,}600 games took 5.4 hours; and this paper's
+evaluations about 10 hours. Discarded and restarted runs are not counted.
+
+\end{document}

@@ -1,0 +1,54 @@
+# Line-ending and binary policy. Before this file the repo ran on core.autocrlf=true alone, which
+# works but decides two things by guesswork:
+#
+#   1. Shell scripts got CRLF in the working tree, shebang included. Harmless here -- Git Bash /
+#      MSYS2 tolerates a trailing CR in `#!/usr/bin/env bash` (verified by executing one) -- but the
+#      Linux kernel does not, so every .sh in tools/ would die with "bad interpreter" the first time
+#      it ran under WSL, Docker or CI. eol=lf makes them portable now rather than at the moment
+#      someone is debugging a container.
+#   2. text-vs-binary was decided by git's content heuristic (NUL byte in the first 8 KB). It got
+#      _holding/forge/game/GameSnapshot.class right -- checked, magic bytes still cafebabe -- but a
+#      heuristic is not a guarantee, and a misfire silently CORRUPTS the file by rewriting byte
+#      pairs inside it. Checkpoints (*.pt) and the Forge jars are exactly the kind of large binary
+#      that must never be guessed at.
+#
+# .cmd/.bat are pinned to CRLF deliberately: cmd.exe can mis-parse labels and `goto` in an LF-only
+# batch file, and forge-bridge/build.cmd depends on `goto :build` / `:consider` / `:findjar` /
+# `exit /b` -- the same control flow whose ERRORLEVEL behaviour is already documented in that file.
+
+# Every other text file is LF in the working tree as well as in the repo (eol=lf overrides the system
+# core.autocrlf=true). Tools that rewrite files in place (Git Bash's sed -i, Python's default text mode) write LF;
+# with a CRLF working tree each such edit turned a whole file's line endings over.
+* text=auto eol=lf
+
+# Windows-native scripts: cmd.exe wants CRLF, PowerShell is conventional CRLF.
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+
+# POSIX scripts: must be LF to run anywhere but Git Bash.
+*.sh   text eol=lf
+
+# Never translate. Binary by declaration, not by heuristic.
+*.pt    binary
+*.pth   binary
+*.ckpt  binary
+*.npy   binary
+*.npz   binary
+*.jar   binary
+*.class binary
+*.zip   binary
+*.gz    binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.ico   binary
+*.dll   binary
+*.exe   binary
+
+# The encoder layout spec is a CONTRACT between mtg_az/encoding.py and the Java encoder
+# (forge.azbridge.EncoderLayout reads it line for line, and gen_encoder_layout --check compares the
+# file against freshly generated text). CRLF on checkout would make every line differ on a fresh
+# clone and fail the guard for a reason unrelated to the encoder -- which is how a guard gets
+# disabled instead of fixed.
+data/encoder_layout.txt text eol=lf

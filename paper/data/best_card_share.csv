@@ -1,0 +1,6 @@
+# written by paper/agreement_tables.py: share of human picks that took the pack's highest-GIH card
+pos,lt50,b50_60,ge60
+P1,0.3066,0.3372,0.3247
+P2-3,0.2313,0.2639,0.2875
+P4-6,0.2299,0.2563,0.2747
+P7-9,0.2333,0.2630,0.2929
